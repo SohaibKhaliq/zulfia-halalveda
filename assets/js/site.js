@@ -338,42 +338,86 @@ document.addEventListener('click',function(e){
     if(main&&main.children[idx])main.children[idx].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}
 });
 
-/* ---------- search ---------- */
+/* ---------- search (Enter submits, predictive live results, filtered page) ----------
+   Original capture ships Dawn predictive-search (predictive-search.js in
+   source/pages/home.html), so live results are implemented theme-styled. */
+var SEARCH_KW={
+ 'halal-veda-oil':'hair oil growth fall dandruff bottle 125',
+ 'halal-veda-nourishing-shampoo':'shampoo hair wash gentle nourishing bottle 250',
+ 'halal-veda-oil-2-bottles-bundle':'hair oil bundle bottles pack deal',
+ 'halal-veda-oil-3-bottles-bundle':'hair oil bundle bottles pack deal',
+ 'halal-veda-oil-5-bottle-bundle':'hair oil bundle bottles pack deal',
+ 'halal-veda-oil-shampoo-bundle':'oil shampoo combo bundle pack deal'};
+function searchHits(q){
+  q=(q||'').trim().toLowerCase(); if(!q)return [];
+  var tokens=q.split(/\s+/);
+  return Object.keys(BY_URL).map(function(k){return Object.assign({slug:k},BY_URL[k])})
+    .filter(function(p){var hay=(p.name+' '+p.slug.replace(/-/g,' ')+' '+(SEARCH_KW[p.slug]||'')).toLowerCase();
+      return tokens.every(function(t){return hay.indexOf(t)>-1})});
+}
+function goSearch(q){location.href=ROOT+'search/'+(q&&q.trim()?'?q='+encodeURIComponent(q.trim()):'')}
+$$('predictive-search').forEach(function(ps){
+  var input=$('input[name="q"]',ps),panel=$('[data-predictive-search]',ps);
+  if(!input)return;
+  function close(){ps.removeAttribute('open');input.setAttribute('aria-expanded','false')}
+  function render(){
+    var q=input.value.trim();
+    if(!panel||q.length<2){close();return}
+    var hits=searchHits(q);
+    panel.innerHTML='<div class="hv-predictive" id="predictive-search-results" role="listbox">'+
+      (hits.length?hits.map(function(p){
+        return '<a class="hv-predictive__item" role="option" href="'+ROOT+p.url+'">'+
+          '<img src="'+ROOT+'assets/media/'+p.img+'" alt="">'+
+          '<span><b>'+p.name+'</b><small>'+money(p.price)+'</small></span></a>'}).join('')
+        :'<p class="hv-predictive__empty">No results for \u201c'+q.replace(/[<>&"]/g,'')+
+          '\u201d. Check the spelling or use fewer words.</p>')+
+      '<button type="button" class="hv-predictive__all">Search for \u201c'+
+        q.replace(/[<>&"]/g,'')+'\u201d</button></div>';
+    ps.setAttribute('open','');input.setAttribute('aria-expanded','true');
+    var all=$('.hv-predictive__all',panel);
+    if(all)all.addEventListener('click',function(){goSearch(input.value)});
+  }
+  input.addEventListener('input',render);
+  input.addEventListener('focus',render);
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();goSearch(input.value)}
+    if(e.key==='Escape')close();
+  });
+  var reset=$('.reset__button',ps);
+  if(reset)reset.addEventListener('click',function(){input.value='';close();input.focus()});
+  document.addEventListener('click',function(e){if(!ps.contains(e.target))close()});
+});
 $$('.search-modal__form,.search__form').forEach(function(f){
   f.addEventListener('click',function(e){
     var btn=e.target.closest('button');
     if(btn&&(btn.type==='submit'||btn.classList.contains('search__button'))){
       e.preventDefault();
-      var q=($('input[name="q"]',f)||{}).value||'';
-      location.href=ROOT+'search/'+(q?'?q='+encodeURIComponent(q):'');
+      goSearch(($('input[name="q"]',f)||{}).value||'');
     }});
 });
 var searchBox=$('#hv-search-results');
 if(searchBox){
-  var q=(new URLSearchParams(location.search).get('q')||'').toLowerCase();
-  var hits=Object.keys(BY_URL).map(function(k){return BY_URL[k]}).filter(function(p){
-    return !q||p.name.toLowerCase().indexOf(q)>-1||'hair oil shampoo bundle'.indexOf(q)>-1;});
-  var input=$('#hv-search-input'); if(input&&q)input.value=q;
-  searchBox.innerHTML=hits.length?hits.map(function(p){
-    return '<div class="hv-ci hv-ci--page"><img src="'+ROOT+'assets/media/'+p.img+'" alt="">'+
-    '<div class="hv-ci__m"><a href="'+ROOT+p.url+'">'+p.name+'</a><span>'+money(p.price)+'</span></div></div>'}).join('')
-    :'<p>No results found for “'+q+'”. Check the spelling or use fewer words.</p>';
+  var rawQ=new URLSearchParams(location.search).get('q')||'';
+  var q=rawQ.trim().toLowerCase();
+  var hits=q?searchHits(q):Object.keys(BY_URL).map(function(k){return BY_URL[k]});
+  var tplInput=$('#Search-In-Template'); if(tplInput&&rawQ)tplInput.value=rawQ;
+  var escQ=rawQ.replace(/[<>&"]/g,'');
+  searchBox.innerHTML=(q?'<p class="hv-search-count" role="status">'+hits.length+
+      ' result'+(hits.length===1?'':'s')+' for \u201c'+escQ+'\u201d</p>':'')+
+    (hits.length?hits.map(function(p){
+      return '<div class="hv-ci hv-ci--page"><img src="'+ROOT+'assets/media/'+p.img+'" alt="">'+
+      '<div class="hv-ci__m"><a href="'+ROOT+p.url+'">'+p.name+'</a><span>'+money(p.price)+'</span></div></div>'}).join('')
+      :'<div class="hv-search-empty"><h2>No results found for \u201c'+escQ+'\u201d</h2>'+
+       '<p>Check the spelling or use fewer words.</p>'+
+       '<p><a class="button" href="'+ROOT+'collections/all/">Shop all products</a></p></div>');
 }
 
 /* ---------- track order / contact forms ---------- */
 document.addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b)return;
   var t=(b.textContent||'').trim();
-  if(t==='Track Your Order'){
-    e.preventDefault();
-    var form=b.closest('.hv-form')||document;
-    var vals=$$('input',form).map(function(i){return i.value}).filter(Boolean);
-    var out=$('#hv-track-out');
-    if(!out){out=document.createElement('p');out.id='hv-track-out';out.className='hv-form-out';
-      b.parentNode.appendChild(out);}
-    out.textContent=vals.length?'For live tracking of order '+vals[0]+', message us on WhatsApp 0333 5361729 with your order number.'
-      :'Please enter your order number and email or phone.';
-  }
+  /* 'Track Your Order' is handled by the round-3 bq widget code below
+     (local order lookup); this delegated handler must not overwrite it. */
   if(/^(Send Message|Send)$/.test(t)){
     e.preventDefault();
     window.open('https://wa.me/923335361729?text='+encodeURIComponent('Hi Halalveda, I have a question'),'_blank');
@@ -880,4 +924,278 @@ if(page==='profile'&&requireLogin()){
     alertBox(f,'Your details have been saved.',true);
   });
 }
+})();
+
+/* ---------- Round 3: stripped app-widget repairs (Judge.me / GemPages / Dawn) ---------- */
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var ROOT=document.documentElement.getAttribute('data-root')||'./';
+function stars(n){var s='';for(var i=1;i<=5;i++)s+=i<=Math.round(n)?'★':'☆';return s}
+function parseDate(v){if(!v)return 0;
+  /* postpartum timestamps ship as data-content "2026-12-07 14:52:27 UTC" */
+  var t=Date.parse(String(v).replace(' UTC','Z').replace(' ','T'));
+  return isNaN(t)?(Date.parse(v)||0):t}
+function fmtDate(iso){var d=new Date(parseDate(iso));if(isNaN(d))return '';
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+
+/* lazy app images: Judge.me data-src, GemPages base-src (placeholder SVG src) */
+$$('img[data-src]').forEach(function(img){if(!img.getAttribute('src'))img.src=img.getAttribute('data-src')});
+function realSrc(img){
+  var b=img.getAttribute('base-src')||img.getAttribute('data-src')||'';
+  /* GemPages demo placeholder (handbags) shipped in the original capture */
+  return /image_demo/.test(b)?ROOT+'assets/media/halalveda_new_pointers_hero_w1066.png':b}
+$$('img[base-src]').forEach(function(img){img.src=realSrc(img)});
+/* R3-M1: <picture> mobile/tablet <source> srcsets can also be the transparent
+   SVG placeholder; the browser picks the source over img src, so swap those
+   too (men page mobile gallery/sections rendered blank). */
+$$('picture').forEach(function(pic){
+  var img=$('img',pic); if(!img)return;
+  var real=realSrc(img)||((img.getAttribute('src')||'').indexOf('data:')===0?'':img.getAttribute('src'));
+  if(!real)return;
+  $$('source',pic).forEach(function(src){
+    var ss=src.getAttribute('srcset')||'';
+    if(!ss||ss.indexOf('data:image/svg')>-1||/image_demo/.test(ss))src.setAttribute('srcset',real);
+  });
+  var iss=img.getAttribute('srcset')||'';
+  if(iss.indexOf('data:image/svg')>-1||/image_demo/.test(iss))img.setAttribute('srcset',real);
+});
+/* dead Judge.me write-review link (href="#", hidden) — remove, not just hide */
+$$('a.jdgm-write-rev-link[href="#"]').forEach(function(a){a.remove()});
+$$('.gps-lazy').forEach(function(el){el.classList.remove('gps-lazy')});
+
+/* menu drawer + submenus need Dawn's .menu-opening class to slide in */
+$$('details.menu-drawer-container, menu-drawer details, .menu-drawer details').forEach(function(det){
+  det.addEventListener('toggle',function(){
+    if(det.open)requestAnimationFrame(function(){det.classList.add('menu-opening')});
+    else det.classList.remove('menu-opening');
+  });
+});
+
+/* photo lightbox (original Judge.me opened the large photo) */
+function lightbox(src,alt){
+  var ov=document.createElement('div');ov.className='hv-modal hv-lightbox';
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-label',alt||'Review photo');
+  ov.innerHTML='<img alt="">';ov.querySelector('img').src=src;ov.querySelector('img').alt=alt||'';
+  ov.addEventListener('click',function(){ov.remove()});
+  document.addEventListener('keydown',function esc(e){if(e.key==='Escape'){ov.remove();document.removeEventListener('keydown',esc)}});
+  document.body.appendChild(ov);
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('.jdgm-rev__pic-link,.jdgm-gallery__thumbnail-link');
+  if(!a)return;e.preventDefault();
+  var img=a.querySelector('img');
+  lightbox(a.getAttribute('data-mfp-src')||(img&&(img.currentSrc||img.src)),img?img.alt:'Review photo');
+});
+
+/* write-a-review: theme modal, submits via WhatsApp (no review backend) */
+function writeReview(product){
+  var ov=document.createElement('div');ov.className='hv-modal';
+  ov.innerHTML='<div class="hv-modal__card" role="dialog" aria-modal="true" aria-label="Write a review">'+
+    '<button type="button" class="hv-modal__close" aria-label="Close">×</button>'+
+    '<h3>Write a review</h3><p class="hv-note">Tell other customers how '+(product||'Halalveda')+' worked for you. '+
+    'Your review is sent to our team on WhatsApp for publishing.</p>'+
+    '<form><label>Your name<input name="name" required autocomplete="name"></label>'+
+    '<label>Rating<select name="rating"><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option>'+
+    '<option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select></label>'+
+    '<label>Review title<input name="title" required></label>'+
+    '<label>Your review<textarea name="body" rows="4" required></textarea></label>'+
+    '<p style="margin:20px 0 0"><button type="submit" class="button" style="width:100%">Send review</button></p></form></div>';
+  function close(){ov.remove()}
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('.hv-modal__close'))close()});
+  ov.querySelector('form').addEventListener('submit',function(e){
+    e.preventDefault();var f=e.target;
+    var msg='Hi Halalveda, my review for '+(product||'Halalveda')+':\n'+stars(+f.rating.value)+' ('+f.rating.value+'/5)\n'+
+      f.title.value+'\n'+f.body.value+'\n— '+f.name.value;
+    window.open('https://wa.me/923335361729?text='+encodeURIComponent(msg),'_blank');close();
+  });
+  document.body.appendChild(ov);
+  var first=ov.querySelector('input');if(first)first.focus();
+}
+
+/* shared review-list behaviour: dates, sort, histogram filter, show-more */
+function wireReviews(list,revs,toolsHost){
+  revs.forEach(function(r){
+    var t=$('.jdgm-rev__timestamp',r);
+    if(t){t.classList.remove('jdgm-spinner');
+      var dv=t.getAttribute('datetime')||t.getAttribute('data-content');
+      if(dv)t.textContent=fmtDate(dv)}
+    var icon=$('.jdgm-rev__icon',r);if(icon)icon.textContent=icon.textContent.trim().charAt(0).toUpperCase()||'★';
+  });
+  var filter=0,shown=9,sort='recent';
+  var tools=document.createElement('div');tools.className='hv-rev-tools';
+  tools.innerHTML='<span><label>Sort by <select class="hv-rev-sort" aria-label="Sort reviews">'+
+    '<option value="recent">Most recent</option><option value="high">Highest rating</option>'+
+    '<option value="low">Lowest rating</option></select></label> '+
+    '<button type="button" class="hv-rev-clear" hidden>Clear rating filter ×</button></span>'+
+    '<span class="hv-rev-count" aria-live="polite"></span>';
+  toolsHost.parentNode.insertBefore(tools,toolsHost);
+  var more=document.createElement('button');more.type='button';
+  more.className='button button--secondary hv-rev-more';more.textContent='Show more reviews';
+  list.parentNode.insertBefore(more,list.nextSibling);
+  function score(r){var el=$('.jdgm-rev__rating',r);return el?+el.getAttribute('data-score')||0:0}
+  function when(r){var t=$('.jdgm-rev__timestamp',r);
+    return t?parseDate(t.getAttribute('datetime')||t.getAttribute('data-content')):0}
+  function render(){
+    var sorted=revs.slice().sort(function(a,b){
+      if(sort==='high')return score(b)-score(a)||when(b)-when(a);
+      if(sort==='low')return score(a)-score(b)||when(b)-when(a);
+      return when(b)-when(a)});
+    sorted.forEach(function(r){list.appendChild(r)});
+    var visible=0,matching=0;
+    sorted.forEach(function(r){
+      var match=!filter||score(r)===filter;
+      if(match)matching++;
+      var show=match&&visible<shown;
+      if(show)visible++;
+      r.style.display=show?'':'none';
+    });
+    $('.hv-rev-count',tools).textContent='Showing '+visible+' of '+matching+' reviews'+(filter?' with '+filter+' stars':'');
+    more.style.display=matching>shown?'':'none';
+    $('.hv-rev-clear',tools).hidden=!filter;
+  }
+  $('.hv-rev-sort',tools).addEventListener('change',function(e){sort=e.target.value;shown=9;render()});
+  $('.hv-rev-clear',tools).addEventListener('click',function(){filter=0;shown=9;
+    $$('.hv-rev-hist__row.is-active').forEach(function(r){r.classList.remove('is-active')});render()});
+  more.addEventListener('click',function(){shown+=12;render()});
+  render();
+  return {setFilter:function(n){filter=(filter===n)?0:n;shown=9;render();return filter}};
+}
+function histHTML(rows){
+  return '<div class="hv-rev-hist" role="group" aria-label="Rating breakdown">'+rows.map(function(r){
+    return '<button type="button" class="hv-rev-hist__row" data-stars="'+r.stars+'" '+
+      'aria-label="'+r.pct+'% ('+r.count+') reviews with '+r.stars+' star rating, tap to filter">'+
+      '<span>'+r.stars+'★</span><span class="hv-rev-hist__bar"><span class="hv-rev-hist__fill" style="width:'+r.pct+'%"></span></span>'+
+      '<span>'+r.pct+'%</span><span>('+r.count.toLocaleString('en-US')+')</span></button>'}).join('')+'</div>';
+}
+function wireHist(head,api){
+  $$('.hv-rev-hist__row',head).forEach(function(row){
+    row.addEventListener('click',function(){
+      var active=api.setFilter(+row.getAttribute('data-stars'));
+      $$('.hv-rev-hist__row',head).forEach(function(r){r.classList.toggle('is-active',active&&r===row)});
+    });
+  });
+}
+
+/* PDP review widget (oil / shampoo): build summary header from SSR distribution */
+$$('.jdgm-review-widget').forEach(function(widget){
+  var dist=$$('.jdgm-ssr-rating-distribution li',widget).map(function(li){
+    var m=li.textContent.match(/(\d) stars?:\s*([\d,]+)\s*\((\d+)%\)/);
+    return m?{stars:+m[1],count:+m[2].replace(/,/g,''),pct:+m[3]}:null}).filter(Boolean);
+  var list=$('.jdgm-ssr-reviews__list',widget);
+  if(!list||!dist.length)return;
+  var total=dist.reduce(function(a,r){return a+r.count},0);
+  var avg=dist.reduce(function(a,r){return a+r.count*r.stars},0)/total;
+  var revs=$$(':scope > .jdgm-rev',list);
+  var product=revs.length?revs[0].getAttribute('data-product-title'):'Halalveda';
+  var head=document.createElement('div');head.className='hv-rev-head';
+  head.innerHTML='<div class="hv-rev-head__main"><h2 class="hv-rev-head__title">Customer Reviews</h2>'+
+    '<div class="hv-rev-head__avg"><span class="hv-rev-head__num">'+avg.toFixed(1)+'</span>'+
+    '<span><span class="hv-rev-head__stars" role="img" aria-label="Average rating is '+avg.toFixed(2)+'">'+stars(avg)+'</span><br>'+
+    '<span class="hv-rev-head__based">Based on '+total.toLocaleString('en-US')+' reviews</span></span></div></div>'+
+    histHTML(dist)+'<button type="button" class="button hv-rev-write">Write a review</button>';
+  widget.insertBefore(head,widget.firstChild);
+  $('.hv-rev-write',head).addEventListener('click',function(){writeReview(product)});
+  wireHist(head,wireReviews(list,revs,list));
+});
+
+/* all-reviews widget (postpartum): unhide legacy markup, same treatment */
+$$('.jdgm-all-reviews-widget').forEach(function(widget){
+  var header=$('.jdgm-all-reviews__header',widget);
+  var rows=$$('.jdgm-histogram__row',widget).map(function(r){
+    return {stars:+r.getAttribute('data-rating'),count:+r.getAttribute('data-frequency'),
+            pct:+r.getAttribute('data-percentage')}}).filter(function(r){return r.stars});
+  var body=$('.jdgm-all-reviews__body',widget);
+  if(!header||!body||!rows.length)return;
+  var total=+header.getAttribute('data-number-of-reviews')||rows.reduce(function(a,r){return a+r.count},0);
+  var avg=parseFloat(header.getAttribute('data-average-rating'))||0;
+  var head=document.createElement('div');head.className='hv-rev-head';
+  head.innerHTML='<div class="hv-rev-head__main"><h2 class="hv-rev-head__title">Customer Reviews</h2>'+
+    '<div class="hv-rev-head__avg"><span class="hv-rev-head__num">'+avg.toFixed(1)+'</span>'+
+    '<span><span class="hv-rev-head__stars" role="img" aria-label="Average rating is '+avg+'">'+stars(avg)+'</span><br>'+
+    '<span class="hv-rev-head__based">Based on '+total.toLocaleString('en-US')+' reviews</span></span></div></div>'+
+    histHTML(rows)+'<button type="button" class="button hv-rev-write">Write a review</button>';
+  header.parentNode.insertBefore(head,header);
+  header.style.display='none';
+  var sortWrap=$('.jdgm-rev-widg__sort-wrapper',widget);if(sortWrap)sortWrap.style.display='none';
+  $('.hv-rev-write',head).addEventListener('click',function(){writeReview('Halal Veda Oil')});
+  wireHist(head,wireReviews(body,$$(':scope > .jdgm-rev',body),body));
+});
+
+/* review carousel (men / postpartum-oil): arrows scroll the card strip */
+$$('.jdgm-carousel').forEach(function(car){
+  var strip=$('.jdgm-carousel__item-wrapper',car);
+  if(!strip)return;
+  $$('.jdgm-carousel-item__timestamp',car).forEach(function(t){t.classList.remove('jdgm-spinner')});
+  var arrows=$('.jdgm-carousel__arrows',car);
+  if(!arrows){arrows=document.createElement('div');arrows.className='jdgm-carousel__arrows';
+    arrows.innerHTML='<button type="button" class="jdgm-carousel__left-arrow" aria-label="Previous reviews">‹</button>'+
+      '<button type="button" class="jdgm-carousel__right-arrow" aria-label="Next reviews">›</button>';
+    car.appendChild(arrows);}
+  var prev=$('.jdgm-carousel__left-arrow',arrows),next=$('.jdgm-carousel__right-arrow',arrows);
+  if(prev)prev.addEventListener('click',function(){strip.scrollBy({left:-360,behavior:'smooth'})});
+  if(next)next.addEventListener('click',function(){strip.scrollBy({left:360,behavior:'smooth'})});
+});
+})();
+
+/* Round 3: track-order widget (app JS stripped; button stayed disabled) */
+(function(){
+"use strict";
+document.querySelectorAll('.bq_track-order-container,.bq_main-container').forEach(function(box){
+  var btn=box.querySelector('#bqTrackBtn,.bq_button');if(!btn)return;
+  var tabs=Array.prototype.slice.call(box.querySelectorAll('.bq_tab-button'));
+  var contents=Array.prototype.slice.call(box.querySelectorAll('.bq_tab-content'));
+  function vals(){
+    var active=box.querySelector('.bq_tab-content.bq_tab-active')||box;
+    return Array.prototype.slice.call(active.querySelectorAll('input'))
+      .filter(function(i){return i.value.trim()}).map(function(i){return i.value.trim()})}
+  function sync(){var ok=vals().length>0;btn.disabled=!ok;btn.classList.toggle('bq_disabled',!ok)}
+  /* R3-M2: styles.css shows .bq_tab-content only with .bq_tab-active — the
+     class must move on the CONTENTS as well as the tab buttons, both ways. */
+  tabs.forEach(function(tab,i){tab.addEventListener('click',function(){
+    tabs.forEach(function(t,j){t.classList.toggle('bq_tab-active',j===i);
+      t.setAttribute('aria-selected',j===i?'true':'false')});
+    contents.forEach(function(ctn,j){ctn.classList.toggle('bq_tab-active',j===i);
+      ctn.classList.toggle('bq_hidden',j!==i)});
+    sync();
+    var first=contents[i]&&contents[i].querySelector('input');
+    if(first)first.focus();
+  })});
+  box.addEventListener('input',sync);sync();
+  btn.addEventListener('click',function(e){
+    e.preventDefault();var v=vals();if(!v.length)return;
+    var out=box.querySelector('#hv-track-out');
+    if(!out){out=document.createElement('p');out.id='hv-track-out';out.className='hv-form-out';
+      btn.parentNode.appendChild(out);}
+    var want=v[0].replace(/^#/,'').toLowerCase(),local=null;
+    try{local=(JSON.parse(localStorage.getItem('hv-orders')||'[]'))
+      .filter(function(o){return (o.number&&o.number.toLowerCase()===want)||
+        (o.id&&o.id.toLowerCase()===want)})[0]}catch(err){}
+    out.textContent=local?('Order '+(local.number||local.id)+': '+
+      (local.status||'confirmed').toLowerCase()+', Cash on delivery Rs.'+
+      Number(local.total).toLocaleString('en-US')+'. Delivery in 3\u20135 working days. '+
+      'For live tracking, message us on WhatsApp 0333 5361729.')
+      :('For live tracking of '+v[0]+', message us on WhatsApp 0333 5361729 with your order number.');
+    out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+});
+})();
+
+/* Round 3: related-products section was empty (recommendations app stripped) */
+(function(){
+"use strict";
+var ROOT=document.documentElement.getAttribute('data-root')||'./';
+var items=[
+ ['Halal Veda Oil · 125 ml','Rs.1,499','halalveda_new_pointers_hero_240x240.png','products/halal-veda-oil/'],
+ ['Halal Veda Nourishing Shampoo · 250 ml','Rs.1,499','halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png','products/halal-veda-nourishing-shampoo/'],
+ ['Halal Veda Oil · 2 bottles bundle','Rs.2,297','halalveda_2_oil_bbundle_240x240.png','products/halal-veda-oil-2-bottles-bundle/'],
+ ['Halal Veda Oil + Shampoo bundle','Rs.2,599','halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png','products/halal-veda-oil-shampoo-bundle/']];
+document.querySelectorAll('product-recommendations').forEach(function(el){
+  if(el.textContent.trim())return;
+  el.innerHTML='<div class="hv-related"><h2>You may also like</h2><div class="hv-related__grid">'+
+    items.filter(function(i){return location.pathname.indexOf(i[3])===-1}).slice(0,4).map(function(i){
+      return '<a class="hv-related__card" href="'+ROOT+i[3]+'"><img src="'+ROOT+'assets/media/'+i[2]+'" alt="'+i[0]+'" loading="lazy">'+
+        '<b>'+i[0]+'</b><span>'+i[1]+'</span></a>'}).join('')+'</div></div>';
+});
 })();
