@@ -9,9 +9,10 @@ function money(n){return 'Rs.'+Number(n).toLocaleString('en-US')}
 
 /* ---------- catalogue (prices as captured) ---------- */
 var PRODUCTS={
- '46059016454356':{name:'Halal Veda Hair Oil · 1 bottle (125 ml)',price:1499,img:'halalveda_new_pointers_hero_240x240.png',url:'products/halal-veda-oil/'},
- '50525940515028':{name:'Halal Veda Hair Oil · 2 bottles bundle',price:2297,img:'halalveda_2_oil_bbundle_240x240.png',url:'products/halal-veda-oil-2-bottles-bundle/'},
- '50525923475668':{name:'Halal Veda Oil + Shampoo bundle',price:2599,img:'halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png',url:'products/halal-veda-oil-shampoo-bundle/'}
+ '46059016454356':{name:'Halal Veda Hair Oil · 1 bottle (125 ml)',label:'Halalveda Hair Oil',price:1499,img:'halalveda_new_pointers_hero_240x240.png',url:'products/halal-veda-oil/'},
+ '50525940515028':{name:'Halal Veda Hair Oil · 2 bottles bundle',label:'Halalveda Hair Oil',price:2297,img:'halalveda_2_oil_bbundle_240x240.png',url:'products/halal-veda-oil-2-bottles-bundle/'},
+ '50525923475668':{name:'Halal Veda Oil + Shampoo bundle',label:'Oil + Shampoo combo',price:2599,img:'halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png',url:'products/halal-veda-oil-shampoo-bundle/'},
+ '46306569846996':{name:'Halal Veda Nourishing Shampoo · 250 ml',label:'Shampoo only',price:1499,img:'halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png',url:'products/halal-veda-nourishing-shampoo/'}
 };
 var BY_URL={
  'halal-veda-oil':{name:'Halal Veda Oil · 125 ml',price:1499,img:'halalveda_new_pointers_hero_240x240.png',url:'products/halal-veda-oil/'},
@@ -131,13 +132,59 @@ document.addEventListener('click',function(e){
     if(m&&BY_URL[m[1]])addToCart(Object.assign({id:m[1]},BY_URL[m[1]]),1);
   }
 });
-/* pack radios update sticky price */
-$$('.d-buy__form input[type="radio"], .j-pdp input[type="radio"]').forEach(function(r){
-  r.addEventListener('change',function(){
-    var p=PRODUCTS[r.value]; if(!p)return;
-    $$('.hz-sticky__info,.j-sticky__info').forEach(function(el){
-      el.innerHTML='<strong>Halalveda Hair Oil</strong>'+money(p.price)+' · Cash on delivery';});
-  });
+/* pack radios update sticky bars (text AND the sticky form's hidden id,
+   so sticky "Order now" adds the selected pack, not the default) */
+function syncPack(r){
+  var p=PRODUCTS[r.value]; if(!p)return;
+  $$('.hz-sticky__info').forEach(function(el){
+    el.innerHTML='<strong>'+p.label+'</strong>'+money(p.price)+' · Cash on delivery';});
+  $$('.hz-sticky input[name="id"]').forEach(function(i){i.value=r.value});
+  /* PDP sticky + price row: exact original sync from the radio's data-* */
+  var d=r.dataset||{};
+  if(d.title){
+    var set=function(sel,txt){var el=$(sel); if(el)el.textContent=txt};
+    set('[data-s-title]',d.title);
+    set('[data-s-total]',d.total+' · '+d.del);
+    set('[data-p-price]',d.price);
+    set('[data-p-cmp]',d.cmp);
+    set('[data-p-off]',d.off+'% off');
+    set('[data-p-total]',d.total);
+    set('[data-p-del]','('+d.del+')');
+    set('[data-atc]','Add to cart · '+d.total);
+  }
+}
+$$('input[type="radio"][name="id"]').forEach(function(r){
+  r.addEventListener('change',function(){syncPack(r)});
+});
+/* populate the PDP sticky bar on load (it ships blank, as on the original,
+   whose inline script filled it from the checked pack / page product) */
+(function(){
+  if(!$('.j-sticky'))return;
+  var checked=$('input[type="radio"][name="id"]:checked');
+  if(checked&&PRODUCTS[checked.value]){syncPack(checked);return;}
+  var m=location.pathname.match(/products\/([^\/]+)/),slug=m?m[1]:'';
+  var title=slug==='halal-veda-nourishing-shampoo'
+    ?'Halal Veda Gentle & Nourishing Shampoo':'Halal Veda Oil';
+  var t=$('[data-s-title]'),tot=$('[data-s-total]');
+  if(t)t.textContent=title;
+  if(tot)tot.textContent='Cash on delivery · 30-day money-back';
+})();
+/* PDP sticky "Add to cart" triggers the buy-box button (original behaviour) */
+document.addEventListener('click',function(e){
+  if(e.target.closest('[data-sticky-add]')){
+    var btn=$('[data-atc]');
+    if(btn){btn.click();}
+    else{var pp=pageProduct(); if(pp)addToCart(pp,1);}
+    return;
+  }
+  /* bundle PDP sticky "Order now": add that bundle, open the cart drawer */
+  if(e.target.closest('[data-hz-scroll]')){
+    e.preventDefault();
+    var bp=pageProduct();
+    if(bp)addToCart(bp,1);
+    else{var buy=$('#shop')||$('.j-pdp')||$('main');
+      if(buy)buy.scrollIntoView({behavior:'smooth',block:'center'});}
+  }
 });
 /* deal= param preselect (shampoo combo link) */
 if(/[?&]deal=/.test(location.search)){
@@ -325,11 +372,13 @@ if(sortSel)sortSel.addEventListener('change',function(){
 
 /* ---------- review popup cards ---------- */
 (function(){
+  /* exact review-popup cards from the original capture (body, reviewer · product, product image) */
   var reviews=[
-    ['“Hair fall from 500 to 5”','Eman · Verified customer'],
-    ['“A miracle to my hair”','Danish A. · Verified customer'],
-    ['“Best oil, I feel new hair growth”','Faiza B. · Verified customer'],
-    ['“Smooth hair and no breakage”','Verified customer']];
+    ['Best hair oil 100 💯 Results','Anonymous · Halal Veda Oil','halalveda_new_pointers_hero_240x240.png'],
+    ['Best oil ever I have been used .. ma NY 1 week ma difference dekha hai or still abi bi use kr rhi hon','Manahil Malik · Halal Veda Oil (2-Bottles Bundle)','halalveda_2_oil_bbundle_240x240.png'],
+    ['Excellent product especially the shampoo ❤️ 10/10 from my side 😍❤️','Muniba Khan · Halal Veda Gentle & Nourishing Shampoo','halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png'],
+    ['It\'s a very good oil. I always recommended it . I  like it 😊','Samara Faisal · Halal Veda Gentle & Nourishing Shampoo','halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png'],
+    ['I’ve been using Halal Hair Oil for a little over a week, and I’m really happy with the results so far. My hair feels softer, looks shinier, and I’ve noticed less hair fall. I’m genuinely loving this oil and would definitely recommend it. Looking forward to seeing even better results with continued use. ❤️','Ismaeel Khan · Halal Veda Oil','halalveda_new_pointers_hero_240x240.png']];
   var el=document.createElement('div'); el.className='hv-pop'; el.setAttribute('role','status');
   el.innerHTML='<img src="'+ROOT+'assets/media/halalveda_new_pointers_hero_240x240.png" alt="">'+
     '<div><span class="hv-pop__stars">★★★★★</span><p></p><small></small></div>'+
@@ -341,6 +390,7 @@ if(sortSel)sortSel.addEventListener('change',function(){
     if(stopped)return;
     el.querySelector('p').textContent=reviews[i][0];
     el.querySelector('small').textContent=reviews[i][1];
+    el.querySelector('img').src=ROOT+'assets/media/'+reviews[i][2];
     el.classList.add('is-on');
     setTimeout(function(){el.classList.remove('is-on'); i=(i+1)%reviews.length;
       setTimeout(cycle,9000);},6000);
