@@ -64,10 +64,21 @@ function renderCart(){
         '<p class="hv-ci__note">Cash on delivery · Free delivery on 2+ bottles</p>';
     } else if(custom){custom.remove();}
     $$('.cart__checkout-button',drawer).forEach(function(b){b.disabled=n===0});
+    $$('.totals__total-value',drawer).forEach(function(el){el.textContent=money(cartTotal())+' PKR'});
+  }
+  /* cart page: Dawn empty-state (.cart__warnings) shows only when empty;
+     toggling is-empty on <cart-items> drives it via component-cart.css */
+  var cartItemsEl=$('cart-items');
+  if(cartItemsEl){
+    cartItemsEl.classList.toggle('is-empty',n===0);
+    /* the captured .cart__contents table is empty (items render in
+       #hv-cart-page below), so keep it hidden instead of showing a blank block */
+    var contents=$('.cart__contents',cartItemsEl);
+    if(contents)contents.style.display='none';
   }
   var pageBox=$('#hv-cart-page');
   if(pageBox){
-    if(n===0){pageBox.innerHTML='<h2>Your cart is empty</h2><a class="button" href="'+ROOT+'collections/all/">Continue shopping</a>';}
+    if(n===0){pageBox.innerHTML=$('.cart__warnings')?'':'<h2>Your cart is empty</h2><a class="button" href="'+ROOT+'collections/all/">Continue shopping</a>';}
     else pageBox.innerHTML=c.map(function(i,idx){
       return '<div class="hv-ci hv-ci--page"><img src="'+ROOT+'assets/media/'+i.img+'" alt="">'+
       '<div class="hv-ci__m"><a href="'+ROOT+i.url+'">'+i.name+'</a><span>'+money(i.price)+'</span>'+
@@ -83,10 +94,8 @@ document.addEventListener('click',function(e){
   if(inc||dec){var c=cart(),idx=+(inc||dec).getAttribute(inc?'data-hv-inc':'data-hv-dec');
     if(c[idx]){c[idx].qty+=inc?1:-1; if(c[idx].qty<1)c.splice(idx,1); saveCart(c);} return;}
   if(e.target.closest('.hv-checkout')||e.target.closest('.cart__checkout-button')){
-    var c=cart(); if(!c.length)return;
-    var lines=c.map(function(i){return i.qty+' × '+i.name+' — '+money(i.price*i.qty)});
-    var msg='Hi Halalveda, I want to order (Cash on delivery):\n'+lines.join('\n')+'\nTotal: '+money(cartTotal());
-    window.open('https://wa.me/923335361729?text='+encodeURIComponent(msg),'_blank');
+    if(!cart().length)return;
+    location.href=ROOT+'checkout/';
   }
 });
 function openDrawer(){
@@ -271,6 +280,21 @@ document.addEventListener('click',function(e){
   if(voice){var hv=$('video',voice.closest('.j-dm')||document);
     if(hv){hv.muted=false;hv.preload='auto';hv.play().catch(function(){});}}
 });
+/* deferred-media (Dawn product-media modal): poster click instantiates the
+   <template> video, marks the element loaded (CSS hides the poster) and plays
+   it with the template's own attrs (controls + autoplay + muted, as original) */
+document.addEventListener('click',function(e){
+  var poster=e.target.closest('.deferred-media__poster');
+  if(!poster)return;
+  var wrap=poster.closest('.deferred-media, deferred-media');
+  if(!wrap||wrap.hasAttribute('loaded'))return;
+  var tpl=wrap.querySelector('template');
+  if(!tpl)return;
+  wrap.appendChild(tpl.content.cloneNode(true));
+  wrap.setAttribute('loaded','');
+  var v=wrap.querySelector('video');
+  if(v){v.preload='auto'; var p=v.play(); if(p)p.catch(function(){});}
+});
 if('IntersectionObserver' in window){
   var vio=new IntersectionObserver(function(es){es.forEach(function(x){
     var v=x.target;
@@ -399,4 +423,461 @@ if(sortSel)sortSel.addEventListener('change',function(){
 })();
 
 renderCart();
+})();
+
+/* ---------- Round 2: checkout + customer accounts (client-side, localStorage) ----------
+   Stores: hv-cart (existing), hv-users, hv-session, hv-orders.
+   Shipping rule from capture: Rs.249 single bottle; free on 2+ bottles / combo
+   (topbar "Free delivery on 2+ bottles", shampoo PDP data-del "incl. Rs.249 delivery",
+   combo data-del "Free delivery"). Payment: Cash on Delivery only (site-wide copy;
+   no other gateway appears in the capture). */
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var ROOT=document.documentElement.getAttribute('data-root')||'./';
+function money(n){return 'Rs.'+Number(n).toLocaleString('en-US')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function cart(){return load('hv-cart',[])}
+function users(){return load('hv-users',[])}
+function session(){return load('hv-session',null)}
+function currentUser(){var s=session();if(!s)return null;
+  return users().filter(function(u){return u.email===s.email})[0]||null}
+function orders(){return load('hv-orders',[])}
+function myOrders(){var u=currentUser();if(!u)return [];
+  return orders().filter(function(o){return o.email===u.email})}
+function hash(pw){ /* demo-grade local hash; accounts never leave this browser */
+  var h=5381;for(var i=0;i<pw.length;i++)h=((h<<5)+h+pw.charCodeAt(i))>>>0;
+  return 'h'+h.toString(36)+'_'+pw.length}
+function bottlesIn(item){
+  var id=String(item.id),name=(item.name||'').toLowerCase();
+  if(id==='50525940515028'||/2-bottles|2 bottles/.test(name))return 2;
+  if(/3-bottles|3 bottles/.test(name))return 3;
+  if(/5-bottles|5 bottles|5-bottle/.test(name))return 5;
+  if(id==='50525923475668'||/oil \+ shampoo|oil & shampoo/.test(name))return 2;
+  return 1}
+function totals(c){
+  var sub=c.reduce(function(a,i){return a+i.qty*i.price},0);
+  var bottles=c.reduce(function(a,i){return a+i.qty*bottlesIn(i)},0);
+  var ship=c.length===0?0:(bottles>=2?0:249);
+  return {subtotal:sub,shipping:ship,discount:0,total:sub+ship,bottles:bottles}}
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString('en-GB',
+  {day:'numeric',month:'long',year:'numeric'})}catch(e){return iso}}
+function setErr(form,name,msg){
+  var input=form.elements[name],err=$('[data-err="'+name+'"]',form);
+  if(input)input.setAttribute('aria-invalid',msg?'true':'false');
+  if(err){err.textContent=msg||'';err.hidden=!msg}
+  return !msg}
+function alertBox(scope,msg,ok){var a=$('[data-alert]',scope)||$('[data-co-alert]',scope);
+  if(a){a.textContent=msg;a.hidden=!msg;a.classList.toggle('hv-alert--ok',!!ok)}}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+function validPhone(v){var d=v.replace(/[\s\-()]/g,'');
+  return /^(\+92|92|0)?3\d{9}$/.test(d)}
+function requireLogin(){if(!currentUser()){location.href=ROOT+'account/login/';return false}return true}
+function acctNav(active){
+  var links=[['account/','Dashboard'],['account/orders/','Order history'],
+    ['account/addresses/','Addresses'],['account/profile/','Account details']];
+  return '<p class="hv-note" style="margin:0 0 20px">'+links.map(function(l){
+    return (l[1]===active?'<b>'+l[1]+'</b>':'<a href="'+ROOT+l[0]+'">'+l[1]+'</a>')}).join(' · ')+
+    ' · <button type="button" class="hv-link-btn" data-logout>Log out</button></p>'}
+document.addEventListener('click',function(e){
+  if(e.target.closest('[data-logout]')){
+    try{localStorage.removeItem('hv-session')}catch(err){}
+    location.href=ROOT+'account/login/';}
+});
+
+/* header account icon routing: logged-out -> login, logged-in -> dashboard */
+(function(){
+  if(!currentUser())return;
+  $$('a.header__icon--account, a.menu-drawer__account').forEach(function(a){
+    a.setAttribute('href',ROOT+'account/');
+    a.setAttribute('aria-label','Account');
+    var sr=a.querySelector('.visually-hidden');
+    if(sr)sr.textContent='Account';});
+  $$('.menu-drawer__account').forEach(function(a){
+    var t=a.childNodes;for(var i=0;i<t.length;i++)
+      if(t[i].nodeType===3&&/log in/i.test(t[i].textContent))t[i].textContent=' Account ';});
+})();
+
+/* Buy it now (PDP): add selected pack, go straight to checkout */
+var BUY={'46059016454356':{name:'Halal Veda Hair Oil · 1 bottle (125 ml)',price:1499,img:'halalveda_new_pointers_hero_240x240.png',url:'products/halal-veda-oil/'},
+'50525940515028':{name:'Halal Veda Hair Oil · 2 bottles bundle',price:2297,img:'halalveda_2_oil_bbundle_240x240.png',url:'products/halal-veda-oil-2-bottles-bundle/'},
+'50525923475668':{name:'Halal Veda Oil + Shampoo bundle',price:2599,img:'halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png',url:'products/halal-veda-oil-shampoo-bundle/'},
+'46306569846996':{name:'Halal Veda Nourishing Shampoo · 250 ml',price:1499,img:'halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png',url:'products/halal-veda-nourishing-shampoo/'}};
+var BUY_URL={'halal-veda-oil':{name:'Halal Veda Oil · 125 ml',price:1499,img:'halalveda_new_pointers_hero_240x240.png',url:'products/halal-veda-oil/'},
+'halal-veda-nourishing-shampoo':{name:'Halal Veda Nourishing Shampoo · 250 ml',price:1499,img:'halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png',url:'products/halal-veda-nourishing-shampoo/'},
+'halal-veda-oil-2-bottles-bundle':{name:'Halal Veda Oil (2-Bottles Bundle)',price:2297,img:'halalveda_2_oil_bbundle_240x240.png',url:'products/halal-veda-oil-2-bottles-bundle/'},
+'halal-veda-oil-3-bottles-bundle':{name:'Halal Veda Oil (3-Bottles Bundle)',price:3298,img:'halalveda_2_oil_bbundle_240x240.png',url:'products/halal-veda-oil-3-bottles-bundle/'},
+'halal-veda-oil-5-bottle-bundle':{name:'Halal Veda Oil (5-Bottles Bundle)',price:5099,img:'halalveda_2_oil_bbundle_240x240.png',url:'products/halal-veda-oil-5-bottle-bundle/'},
+'halal-veda-oil-shampoo-bundle':{name:'Halal Veda Oil + Shampoo Bundle',price:2599,img:'halalveda_shampoo_hero_image_5151791c-8522-4c8d-b841-d82323c6888d_240x240.png',url:'products/halal-veda-oil-shampoo-bundle/'}};
+document.addEventListener('click',function(e){
+  if(!e.target.closest('[data-buy-now]'))return;
+  e.preventDefault();
+  var form=e.target.closest('form')||document;
+  var radio=$('input[type="radio"][name="id"]:checked',form);
+  var hidden=$('input[name="id"]',form);
+  var item=null;
+  if(radio&&BUY[radio.value])item=Object.assign({id:radio.value},BUY[radio.value]);
+  else if(hidden&&BUY[hidden.value])item=Object.assign({id:hidden.value},BUY[hidden.value]);
+  else{var m=location.pathname.match(/products\/([^\/]+)/);
+    if(m&&BUY_URL[m[1]])item=Object.assign({id:m[1]},BUY_URL[m[1]]);}
+  if(!item)return;
+  var q=$('input[name="quantity"]',form),qty=q?Math.max(1,parseInt(q.value,10)||1):1;
+  var c=cart(),found=null;
+  c.forEach(function(i){if(i.id===item.id)found=i});
+  if(found)found.qty+=qty;
+  else c.push({id:item.id,name:item.name,price:item.price,img:item.img,url:item.url,qty:qty});
+  save('hv-cart',c);
+  location.href=ROOT+'checkout/';
+});
+
+/* clear a field's inline error as soon as the customer fixes it */
+document.addEventListener('input',function(e){
+  var form=e.target.closest&&e.target.closest('form');
+  if(form&&e.target.name)setErr(form,e.target.name,'');
+});
+var pageEl=$('[data-hv-page]');
+if(!pageEl)return;
+var page=pageEl.getAttribute('data-hv-page');
+
+/* ---------------- checkout ---------------- */
+if(page==='checkout'){
+  var c=cart(),t=totals(c),form=$('#hv-checkout-form');
+  var itemsBox=$('[data-co-items]');
+  if(!c.length){
+    $('.hv-co').innerHTML='<div class="hv-card hv-empty" style="grid-column:1/-1"><h2>Your cart is empty</h2>'+
+      '<p class="hv-note">Add a bottle first, then check out with Cash on Delivery.</p>'+
+      '<p><a class="j-btn j-btn--amber" href="'+ROOT+'collections/all/">Continue shopping</a></p></div>';
+  }else{
+    itemsBox.innerHTML=c.map(function(i){
+      return '<div class="hv-ci"><img src="'+ROOT+'assets/media/'+esc(i.img)+'" alt="">'+
+      '<div class="hv-ci__m"><a href="'+ROOT+esc(i.url)+'">'+esc(i.name)+'</a>'+
+      '<span>'+money(i.price)+' × '+i.qty+'</span></div><b>'+money(i.price*i.qty)+'</b></div>'}).join('');
+    $('[data-co-subtotal]').textContent=money(t.subtotal);
+    $('[data-co-shipping]').textContent=t.shipping===0?'Free':money(t.shipping);
+    $('[data-co-ship-label]').textContent=t.shipping===0?'Free':money(t.shipping);
+    $('[data-co-total]').textContent=money(t.total);
+    $('[data-co-pay]').textContent=money(t.total);
+    $('[data-co-cod-label]').textContent=money(t.total);
+    $('[data-place-order]').textContent='Place order · '+money(t.total)+' COD';
+    var lines=c.map(function(i){return i.qty+' × '+i.name+' — '+money(i.price*i.qty)});
+    $('[data-co-wa]').href='https://wa.me/923335361729?text='+encodeURIComponent(
+      'Hi Halalveda, I want to order (Cash on delivery):\n'+lines.join('\n')+'\nTotal: '+money(t.total));
+    /* prefill from account / default address */
+    var u=currentUser();
+    if(u){
+      $('[data-co-account]').innerHTML='Logged in as <b>'+esc(u.name)+'</b> ('+esc(u.email)+')';
+      form.elements.email.value=u.email;
+      if(u.phone)form.elements.phone.value=u.phone;
+      form.elements.name.value=u.name;
+      var def=(u.addresses||[]).filter(function(a){return a.isDefault})[0]||(u.addresses||[])[0];
+      if(def){['name','phone','address','apartment','city','province','postal'].forEach(function(k){
+        if(def[k]&&form.elements[k])form.elements[k].value=def[k]});}
+    }
+    $('[data-discount-form]').addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var code=this.elements.discount.value.trim(),msg=$('[data-discount-msg]');
+      msg.hidden=false;
+      msg.textContent=code?('“'+code+'” is not a valid discount code.'):'Enter a discount code first.';
+    });
+    form.addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var v={};['email','phone','name','address','apartment','city','province','postal'].forEach(function(k){
+        v[k]=form.elements[k].value.trim()});
+      var ok=true,firstBad=null;
+      function check(name,valid,msg){var r=setErr(form,name,valid?'':msg);
+        if(!r){ok=false;if(!firstBad)firstBad=form.elements[name]}}
+      check('name',v.name.length>=3,'Enter your full name.');
+      check('phone',validPhone(v.phone),'Enter a valid Pakistani mobile number (e.g. 03XX XXXXXXX).');
+      check('email',!v.email||validEmail(v.email),'Enter a valid email address.');
+      check('address',v.address.length>=8,'Enter your complete address (house, street, area).');
+      check('city',v.city.length>=2,'Enter your city.');
+      if(!ok){alertBox(form,'Please fix the highlighted fields and place your order again.');
+        if(firstBad)firstBad.focus();return}
+      alertBox(form,'');
+      var all=orders();
+      var num='HV-'+(1001+all.length);
+      var order={id:'ord-'+Date.now().toString(36),number:num,date:new Date().toISOString(),
+        email:(u?u.email:(v.email||'')),items:c,subtotal:t.subtotal,shipping:t.shipping,
+        discount:0,total:t.total,payment:'Cash on Delivery',status:'Confirmed',
+        customer:{name:v.name,phone:v.phone,email:v.email},
+        address:{name:v.name,phone:v.phone,address:v.address,apartment:v.apartment,
+          city:v.city,province:v.province,postal:v.postal,country:'Pakistan'}};
+      all.push(order);save('hv-orders',all);
+      save('hv-cart',[]);
+      location.href=ROOT+'checkout/thank-you/?order='+encodeURIComponent(order.id);
+    });
+  }
+}
+
+/* ---------------- thank you ---------------- */
+if(page==='thank-you'){
+  var id=new URLSearchParams(location.search).get('order');
+  var all=orders(),o=all.filter(function(x){return x.id===id})[0]||all[all.length-1];
+  var box=$('[data-ty]');
+  if(!o){box.innerHTML='<div class="hv-card hv-empty"><h2>No recent order</h2>'+
+    '<p class="hv-note">When you place an order, your confirmation will appear here.</p>'+
+    '<p><a class="j-btn j-btn--amber" href="'+ROOT+'collections/all/">Continue shopping</a></p></div>';}
+  else{
+    box.innerHTML='<div class="hv-ty-check" aria-hidden="true">✓</div>'+
+    '<p class="j-eye hv-center">Order '+esc(o.number)+' confirmed</p>'+
+    '<h1 class="hv-shop__h1 hv-center">Shukriya, '+esc(o.customer.name.split(' ')[0])+'!</h1>'+
+    '<p class="hv-shop__sub hv-center">Your order is confirmed. We will call or WhatsApp '+
+      esc(o.customer.phone)+' to confirm before dispatch. Delivery in 3–5 working days.</p>'+
+    '<section class="hv-card"><h2 class="hv-card__h">Order summary</h2>'+
+    o.items.map(function(i){return '<div class="hv-ci"><img src="'+ROOT+'assets/media/'+esc(i.img)+'" alt="">'+
+      '<div class="hv-ci__m"><span><b>'+esc(i.name)+'</b></span><span>'+money(i.price)+' × '+i.qty+
+      '</span></div><b>'+money(i.price*i.qty)+'</b></div>'}).join('')+
+    '<dl class="hv-totals"><div><dt>Subtotal</dt><dd>'+money(o.subtotal)+'</dd></div>'+
+    '<div><dt>Shipping</dt><dd>'+(o.shipping===0?'Free':money(o.shipping))+'</dd></div>'+
+    '<div class="hv-totals__grand"><dt>Total to pay on delivery</dt><dd>'+money(o.total)+'</dd></div></dl>'+
+    '<p class="hv-note">💵 Payment: <b>Cash on Delivery</b> — please keep '+money(o.total)+
+      ' ready when your parcel arrives.</p></section>'+
+    '<section class="hv-card"><h2 class="hv-card__h">Deliver to</h2><div class="hv-kv">'+
+    '<span><b>'+esc(o.address.name)+'</b> · '+esc(o.address.phone)+'</span>'+
+    '<span>'+esc(o.address.address)+(o.address.apartment?', '+esc(o.address.apartment):'')+'</span>'+
+    '<span>'+esc(o.address.city)+(o.address.province?', '+esc(o.address.province):'')+
+      (o.address.postal?' '+esc(o.address.postal):'')+', Pakistan</span></div></section>'+
+    '<p class="hv-center"><a class="j-btn j-btn--amber" href="'+ROOT+'collections/all/">Continue shopping</a></p>'+
+    (currentUser()?'<p class="hv-note hv-center"><a href="'+ROOT+'account/orders/">View your orders</a></p>':
+      '<p class="hv-note hv-center"><a href="'+ROOT+'account/register/">Create an account</a> to track this order next time.</p>');
+  }
+}
+
+/* ---------------- auth forms ---------------- */
+function afterAuth(){var next=new URLSearchParams(location.search).get('next');
+  location.href=ROOT+(next==='checkout'?'checkout/':'account/')}
+if(page==='login'){
+  if(currentUser()){location.href=ROOT+'account/';}
+  $('[data-login-form]').addEventListener('submit',function(ev){
+    ev.preventDefault();var f=this;
+    var email=f.elements.email.value.trim().toLowerCase(),pw=f.elements.password.value;
+    var ok=setErr(f,'email',validEmail(email)?'':'Enter a valid email address.');
+    ok=setErr(f,'password',pw?'':'Enter your password.')&&ok;
+    if(!ok)return;
+    var u=users().filter(function(x){return x.email===email})[0];
+    if(!u||u.pass!==hash(pw)){alertBox(f,'Email or password is incorrect. Please try again.');return}
+    save('hv-session',{email:email});afterAuth();
+  });
+}
+if(page==='register'){
+  if(currentUser()){location.href=ROOT+'account/';}
+  $('[data-register-form]').addEventListener('submit',function(ev){
+    ev.preventDefault();var f=this;
+    var name=f.elements.name.value.trim(),email=f.elements.email.value.trim().toLowerCase(),
+        phone=f.elements.phone.value.trim(),pw=f.elements.password.value;
+    var ok=setErr(f,'name',name.length>=3?'':'Enter your full name.');
+    ok=setErr(f,'email',validEmail(email)?'':'Enter a valid email address.')&&ok;
+    ok=setErr(f,'phone',!phone||validPhone(phone)?'':'Enter a valid Pakistani mobile number.')&&ok;
+    ok=setErr(f,'password',pw.length>=6?'':'Password must be at least 6 characters.')&&ok;
+    if(!ok)return;
+    var all=users();
+    if(all.some(function(x){return x.email===email})){
+      alertBox(f,'An account with this email already exists. Please log in instead.');return}
+    all.push({name:name,email:email,phone:phone,pass:hash(pw),addresses:[],
+      created:new Date().toISOString()});
+    save('hv-users',all);save('hv-session',{email:email});afterAuth();
+  });
+}
+if(page==='forgot'){
+  var stage=1;
+  $('[data-forgot-form]').addEventListener('submit',function(ev){
+    ev.preventDefault();var f=this;
+    var email=f.elements.email.value.trim().toLowerCase();
+    if(!setErr(f,'email',validEmail(email)?'':'Enter a valid email address.'))return;
+    var all=users(),u=all.filter(function(x){return x.email===email})[0];
+    if(!u){alertBox(f,'No account found with this email. Check the spelling or create an account.');return}
+    if(stage===1){stage=2;$('[data-reset-fields]').hidden=false;
+      $('[data-forgot-btn]').textContent='Set new password';
+      alertBox(f,'Account found. Set a new password below.',true);
+      f.elements.password.focus();return}
+    var pw=f.elements.password.value,pw2=f.elements.password2.value;
+    var ok=setErr(f,'password',pw.length>=6?'':'Password must be at least 6 characters.');
+    ok=setErr(f,'password2',pw===pw2?'':'Passwords do not match.')&&ok;
+    if(!ok)return;
+    u.pass=hash(pw);save('hv-users',all);
+    alertBox(f,'Password updated. Redirecting to log in…',true);
+    setTimeout(function(){location.href=ROOT+'account/login/'},900);
+  });
+}
+
+/* ---------------- dashboard ---------------- */
+if(page==='dashboard'&&requireLogin()){
+  var u=currentUser(),mine=myOrders(),def=(u.addresses||[]).filter(function(a){return a.isDefault})[0];
+  $('[data-dash]').innerHTML=
+    '<p class="j-eye">Your account</p><h1 class="hv-shop__h1">Assalam-o-Alaikum, '+esc(u.name.split(' ')[0])+'</h1>'+
+    acctNav('Dashboard')+
+    '<div class="hv-acct-grid">'+
+    '<div class="hv-acct-card"><h2>📦 Order history</h2><p>'+
+      (mine.length?('You have placed '+mine.length+' order'+(mine.length>1?'s':'')+
+        '. Latest: <b>'+esc(mine[mine.length-1].number)+'</b> · '+money(mine[mine.length-1].total)+
+        ' · '+esc(mine[mine.length-1].status)+'.')
+        :'You have not placed any orders yet. Your orders will appear here.')+
+      '</p><a class="hv-btn-ink" href="'+ROOT+'account/orders/">View orders</a></div>'+
+    '<div class="hv-acct-card"><h2>🏠 Addresses</h2><p>'+
+      (def?('<b>Default:</b> '+esc(def.address)+', '+esc(def.city)+', Pakistan')
+          :'No saved address yet. Add one to check out faster.')+
+      '</p><a class="hv-btn-ink" href="'+ROOT+'account/addresses/">Manage addresses</a></div>'+
+    '<div class="hv-acct-card"><h2>👤 Account details</h2><p><b>'+esc(u.name)+'</b><br>'+esc(u.email)+
+      (u.phone?'<br>'+esc(u.phone):'')+'</p><a class="hv-btn-ink" href="'+ROOT+'account/profile/">Edit details</a></div>'+
+    '<div class="hv-acct-card"><h2>🛍️ Shop again</h2><p>Cash on delivery all over Pakistan · free delivery on 2+ bottles.</p>'+
+      '<a class="j-btn j-btn--amber" href="'+ROOT+'collections/all/">Shop now</a></div></div>';
+}
+
+/* ---------------- orders ---------------- */
+if(page==='orders'&&requireLogin()){
+  var mine=myOrders().slice().reverse();
+  $('[data-orders]').innerHTML='<p class="j-eye">Your account</p><h1 class="hv-shop__h1">Order history</h1>'+
+    acctNav('Order history')+
+    (mine.length?mine.map(function(o){
+      return '<div class="hv-order-row"><div><b>Order '+esc(o.number)+'</b> '+
+        '<span class="hv-badge">'+esc(o.status)+'</span><br><span class="hv-note">'+fmtDate(o.date)+' · '+
+        o.items.reduce(function(a,i){return a+i.qty},0)+' item(s) · '+esc(o.payment)+'</span></div>'+
+        '<div><b>'+money(o.total)+'</b> &nbsp;<a class="hv-btn-ghost" href="'+ROOT+
+        'account/order/?id='+encodeURIComponent(o.id)+'">View</a></div></div>'}).join('')
+      :'<div class="hv-card hv-empty"><h2>No orders yet</h2><p class="hv-note">When you place an order, it will show up here.</p>'+
+       '<p><a class="j-btn j-btn--amber" href="'+ROOT+'collections/all/">Start shopping</a></p></div>');
+}
+if(page==='order'&&requireLogin()){
+  var oid=new URLSearchParams(location.search).get('id');
+  var o=myOrders().filter(function(x){return x.id===oid})[0];
+  $('[data-order]').innerHTML='<p class="j-eye">Your account</p>'+acctNav('Order history')+
+    (!o?'<div class="hv-card hv-empty"><h2>Order not found</h2><p class="hv-note">This order does not belong to your account.</p></div>'
+    :'<h1 class="hv-shop__h1">Order '+esc(o.number)+'</h1>'+
+     '<p class="hv-shop__sub">'+fmtDate(o.date)+' · <span class="hv-badge">'+esc(o.status)+'</span> · '+esc(o.payment)+'</p>'+
+     '<section class="hv-card"><h2 class="hv-card__h">Items</h2>'+
+     o.items.map(function(i){return '<div class="hv-ci"><img src="'+ROOT+'assets/media/'+esc(i.img)+'" alt="">'+
+       '<div class="hv-ci__m"><a href="'+ROOT+esc(i.url)+'">'+esc(i.name)+'</a><span>'+money(i.price)+' × '+i.qty+
+       '</span></div><b>'+money(i.price*i.qty)+'</b></div>'}).join('')+
+     '<dl class="hv-totals"><div><dt>Subtotal</dt><dd>'+money(o.subtotal)+'</dd></div>'+
+     '<div><dt>Shipping</dt><dd>'+(o.shipping===0?'Free':money(o.shipping))+'</dd></div>'+
+     '<div class="hv-totals__grand"><dt>Total</dt><dd>'+money(o.total)+'</dd></div></dl></section>'+
+     '<section class="hv-card"><h2 class="hv-card__h">Deliver to</h2><div class="hv-kv">'+
+     '<span><b>'+esc(o.address.name)+'</b> · '+esc(o.address.phone)+'</span>'+
+     '<span>'+esc(o.address.address)+(o.address.apartment?', '+esc(o.address.apartment):'')+'</span>'+
+     '<span>'+esc(o.address.city)+(o.address.province?', '+esc(o.address.province):'')+', Pakistan</span></div>'+
+     '<p class="hv-note">Need help with this order? <a href="https://wa.me/923335361729?text='+
+       encodeURIComponent('Hi Halalveda, I need help with order '+o.number)+
+       '" target="_blank" rel="noopener">WhatsApp us</a> or <a href="'+ROOT+'pages/track-my-order/">track my order</a>.</p></section>');
+}
+
+/* ---------------- addresses ---------------- */
+if(page==='addresses'&&requireLogin()){
+  var box=$('[data-addresses]'),editing=-1;
+  function addrForm(a){
+    a=a||{};
+    function f(name,label,val,half){return '<div class="hv-field'+(half?' hv-field--half':'')+'">'+
+      '<label for="a-'+name+'">'+label+'</label><input id="a-'+name+'" name="'+name+'" value="'+esc(val||'')+'">'+
+      '<p class="hv-err" data-err="'+name+'" hidden></p></div>'}
+    return '<form class="hv-card" data-addr-form novalidate><h2 class="hv-card__h">'+
+      (editing>=0?'Edit address':'Add a new address')+'</h2><div class="hv-grid">'+
+      f('name','Full name *',a.name)+f('phone','Phone (WhatsApp) *',a.phone)+
+      f('address','Address *',a.address)+f('apartment','Apartment, suite, etc. (optional)',a.apartment)+
+      f('city','City *',a.city,1)+
+      '<div class="hv-field hv-field--half"><label for="a-province">Province</label><select id="a-province" name="province">'+
+      ['','Punjab','Sindh','Khyber Pakhtunkhwa','Balochistan','Islamabad Capital Territory','Azad Jammu & Kashmir','Gilgit-Baltistan']
+        .map(function(p){return '<option'+(p===a.province?' selected':'')+' value="'+esc(p)+'">'+
+          (p||'Select province')+'</option>'}).join('')+'</select></div>'+
+      f('postal','Postal code (optional)',a.postal,1)+
+      '<label class="hv-field" style="flex-direction:row;align-items:center;gap:10px">'+
+      '<input type="checkbox" name="isDefault" style="width:20px;height:20px;accent-color:#173322"'+
+      (a.isDefault?' checked':'')+'> Set as default address</label></div>'+
+      '<div class="hv-row-btns"><button type="submit" class="j-btn j-btn--amber">'+
+      (editing>=0?'Save address':'Add address')+'</button>'+
+      (editing>=0?'<button type="button" class="hv-btn-ghost" data-addr-cancel>Cancel</button>':'')+
+      '</div></form>'}
+  function render(){
+    var u=currentUser(),list=u.addresses||[];
+    box.innerHTML='<p class="j-eye">Your account</p><h1 class="hv-shop__h1">Addresses</h1>'+
+      acctNav('Addresses')+
+      (list.length?'<div class="hv-addr-grid">'+list.map(function(a,i){
+        return '<div class="hv-addr-card'+(a.isDefault?' is-default':'')+'">'+
+        (a.isDefault?'<span class="hv-badge">Default</span><br>':'')+
+        '<b>'+esc(a.name)+'</b><br>'+esc(a.phone)+'<br>'+esc(a.address)+
+        (a.apartment?', '+esc(a.apartment):'')+'<br>'+esc(a.city)+
+        (a.province?', '+esc(a.province):'')+(a.postal?' '+esc(a.postal):'')+', Pakistan'+
+        '<div class="hv-row-btns"><button type="button" class="hv-link-btn" data-addr-edit="'+i+'">Edit</button>'+
+        '<button type="button" class="hv-link-btn hv-link-btn--danger" data-addr-del="'+i+'">Delete</button>'+
+        (a.isDefault?'':'<button type="button" class="hv-link-btn" data-addr-default="'+i+'">Set as default</button>')+
+        '</div></div>'}).join('')+'</div>'
+        :'<div class="hv-card hv-empty"><h2>No saved addresses</h2><p class="hv-note">Add an address below to check out faster.</p></div>')+
+      addrForm(editing>=0?list[editing]:null);
+    $('[data-addr-form]',box).addEventListener('submit',function(ev){
+      ev.preventDefault();var f=this,v={};
+      ['name','phone','address','apartment','city','province','postal'].forEach(function(k){
+        v[k]=f.elements[k].value.trim()});
+      v.isDefault=f.elements.isDefault.checked;
+      var ok=setErr(f,'name',v.name.length>=3?'':'Enter your full name.');
+      ok=setErr(f,'phone',validPhone(v.phone)?'':'Enter a valid Pakistani mobile number.')&&ok;
+      ok=setErr(f,'address',v.address.length>=8?'':'Enter your complete address.')&&ok;
+      ok=setErr(f,'city',v.city.length>=2?'':'Enter your city.')&&ok;
+      if(!ok)return;
+      var all=users(),me=all.filter(function(x){return x.email===currentUser().email})[0];
+      me.addresses=me.addresses||[];
+      if(editing>=0)me.addresses[editing]=v;else me.addresses.push(v);
+      if(v.isDefault)me.addresses.forEach(function(a){if(a!==v)a.isDefault=false});
+      if(!me.addresses.some(function(a){return a.isDefault})&&me.addresses.length)
+        me.addresses[0].isDefault=true;
+      save('hv-users',all);editing=-1;render();
+    });
+  }
+  box.addEventListener('click',function(e){
+    var ed=e.target.closest('[data-addr-edit]'),del=e.target.closest('[data-addr-del]'),
+        def=e.target.closest('[data-addr-default]');
+    if(ed){editing=+ed.getAttribute('data-addr-edit');render();
+      var f=$('[data-addr-form]',box);if(f)f.scrollIntoView({behavior:'smooth'});}
+    if(e.target.closest('[data-addr-cancel]')){editing=-1;render();}
+    if(del||def){
+      var all=users(),me=all.filter(function(x){return x.email===currentUser().email})[0];
+      if(del){me.addresses.splice(+del.getAttribute('data-addr-del'),1);editing=-1;
+        if(me.addresses.length&&!me.addresses.some(function(a){return a.isDefault}))
+          me.addresses[0].isDefault=true;}
+      if(def)me.addresses.forEach(function(a,i){
+        a.isDefault=(i===+def.getAttribute('data-addr-default'))});
+      save('hv-users',all);render();}
+  });
+  render();
+}
+
+/* ---------------- profile ---------------- */
+if(page==='profile'&&requireLogin()){
+  var u=currentUser();
+  $('[data-profile]').innerHTML='<p class="j-eye">Your account</p><h1 class="hv-shop__h1">Account details</h1>'+
+    acctNav('Account details')+
+    '<form class="hv-card" data-profile-form novalidate><div class="hv-alert" data-alert hidden></div>'+
+    '<div class="hv-field" style="margin-bottom:14px"><label for="p-name">Full name *</label>'+
+    '<input id="p-name" name="name" value="'+esc(u.name)+'"><p class="hv-err" data-err="name" hidden></p></div>'+
+    '<div class="hv-field" style="margin-bottom:14px"><label for="p-email">Email</label>'+
+    '<input id="p-email" name="email" value="'+esc(u.email)+'" readonly>'+
+    '<p class="hv-note">Email is your login and cannot be changed here.</p></div>'+
+    '<div class="hv-field" style="margin-bottom:14px"><label for="p-phone">Phone (WhatsApp)</label>'+
+    '<input id="p-phone" name="phone" value="'+esc(u.phone||'')+'"><p class="hv-err" data-err="phone" hidden></p></div>'+
+    '<h2 class="hv-card__h" style="margin-top:26px">Change password</h2>'+
+    '<div class="hv-field" style="margin-bottom:14px"><label for="p-cur">Current password</label>'+
+    '<input id="p-cur" name="current" type="password" autocomplete="current-password">'+
+    '<p class="hv-err" data-err="current" hidden></p></div>'+
+    '<div class="hv-field" style="margin-bottom:18px"><label for="p-new">New password</label>'+
+    '<input id="p-new" name="password" type="password" autocomplete="new-password" placeholder="Leave blank to keep current">'+
+    '<p class="hv-err" data-err="password" hidden></p></div>'+
+    '<button type="submit" class="j-btn j-btn--amber hv-full">Save changes</button></form>';
+  $('[data-profile-form]').addEventListener('submit',function(ev){
+    ev.preventDefault();var f=this;
+    var name=f.elements.name.value.trim(),phone=f.elements.phone.value.trim(),
+        cur=f.elements.current.value,pw=f.elements.password.value;
+    var ok=setErr(f,'name',name.length>=3?'':'Enter your full name.');
+    ok=setErr(f,'phone',!phone||validPhone(phone)?'':'Enter a valid Pakistani mobile number.')&&ok;
+    if(pw){
+      ok=setErr(f,'current',hash(cur)===currentUser().pass?'':'Current password is incorrect.')&&ok;
+      ok=setErr(f,'password',pw.length>=6?'':'New password must be at least 6 characters.')&&ok;
+    }
+    if(!ok)return;
+    var all=users(),me=all.filter(function(x){return x.email===currentUser().email})[0];
+    me.name=name;me.phone=phone;if(pw)me.pass=hash(pw);
+    save('hv-users',all);
+    alertBox(f,'Your details have been saved.',true);
+  });
+}
 })();
