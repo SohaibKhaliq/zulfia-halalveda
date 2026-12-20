@@ -1,0 +1,175 @@
+/* Zulfaya parity overrides: ingredient panel switching (same pattern as original),
+   phone/laptop UX polish (tap targets, focus, sticky safety), and small components
+   the original rendered via JS (toast, predictive results, form errors). */
+
+/* ---- ingredient chips -> panels (mirrors original inline rules) ---- */
+.j-ing__wrap:has(#ing-zulfaya-1:checked) .j-ip--1{display:grid}
+.j-ing__wrap:has(#ing-zulfaya-1:checked) .j-chip--1{background:var(--c);color:#fff;border-color:var(--c)}
+.j-ing__wrap:has(#ing-zulfaya-2:checked) .j-ip--2{display:grid}
+.j-ing__wrap:has(#ing-zulfaya-2:checked) .j-chip--2{background:var(--c);color:#fff;border-color:var(--c)}
+.j-ing__wrap:has(#ing-zulfaya-3:checked) .j-ip--3{display:grid}
+.j-ing__wrap:has(#ing-zulfaya-3:checked) .j-chip--3{background:var(--c);color:#fff;border-color:var(--c)}
+.j-ing__wrap:has(#ing-zulfaya-4:checked) .j-ip--4{display:grid}
+.j-ing__wrap:has(#ing-zulfaya-4:checked) .j-chip--4{background:var(--c);color:#fff;border-color:var(--c)}
+.j-ing__wrap:has(#ing-zulfaya-5:checked) .j-ip--5{display:grid}
+.j-ing__wrap:has(#ing-zulfaya-5:checked) .j-chip--5{background:var(--c);color:#fff;border-color:var(--c)}
+.j-chip{min-height:44px}
+.j-ing__r:focus-visible + .j-ing__chips .j-chip{outline:2px solid var(--j-amber2);outline-offset:2px}
+
+/* ---- pack cards (bundles) keep prices pinned ---- */
+.zy-packs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+@media(max-width:749px){.zy-packs{grid-template-columns:1fr}}
+.zy-pack{display:flex;flex-direction:column;background:#fff;border:2px solid var(--j-ink);border-radius:22px;padding:22px;box-shadow:0 5px 0 var(--j-ink)}
+.zy-pack.selected{outline:3px solid var(--j-lime);outline-offset:-3px}
+.zy-pack__tag{align-self:flex-start;background:var(--j-lime);border:2px solid var(--j-ink);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.zy-pack h3{font-family:var(--font-heading-family);font-size:24px;margin:14px 0 4px;color:var(--j-ink)}
+.zy-pack p{margin:0 0 12px;font-size:14.5px;opacity:.8}
+.zy-pack__price{margin-top:auto;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.zy-pack__price b{font-size:28px;color:var(--j-ink)}
+.zy-pack__price s{opacity:.55}
+.zy-pack__per{font-size:13px;opacity:.75;margin:2px 0 14px}
+.zy-pack .d-btn{margin-top:10px}
+.zy-pack__sel{margin-top:10px;background:none;border:0;color:var(--j-ink);font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;font-size:15px}
+.zy-pack__wa{margin-top:4px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:700;color:#128c4b}
+
+/* ---- mobile PDP: title/price/packs before gallery (buy box never buried) ---- */
+@media(max-width:749px){
+  .j-pdp__grid{display:flex;flex-direction:column}
+  .j-pdp__panel{display:contents}
+  .j-pdp__name{order:1}.j-pdp__rate{order:2}.j-pdp__head{order:3}.j-pdp__price{order:4}
+  .j-pdp__gal{order:5}.j-ben{order:6}.j-pdp__ings{order:7}.j-deliv{order:8}
+  .j-pdp .d-opts{order:9}.j-pdp__qtyrow{order:10}.j-pdp__atc{order:11}.hv-buy-now{order:12}
+  .j-pdp .j-wac{order:13}.j-eta{order:14}.j-proof{order:15}.j-mq{order:16}.j-tstrip{order:17}
+  .j-pdp__gal{margin-top:6px}
+}
+
+/* ---- sticky bar safety ---- */
+.j-sticky{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+body.hv-sticky-on{padding-bottom:96px}
+.hv-wa{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+body.hv-sticky-on .hv-wa{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+
+/* ---- tap targets + focus ---- */
+.hv-ci__q button{min-width:40px;min-height:40px}
+.d-opt{min-height:64px}
+.j-top a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,label:focus-visible{outline:2px solid var(--j-ink);outline-offset:2px}
+.j-hero a:focus-visible,.j-ing a:focus-visible,.d-guar a:focus-visible{outline-color:#fff}
+
+/* ---- drawer WhatsApp button + totals ---- */
+.drawer__footer .zy-wa-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:50px;border-radius:999px;background:#25d366;color:#fff;font-weight:800;text-decoration:none;border:2px solid var(--j-ink);box-shadow:0 4px 0 var(--j-ink)}
+.zy-free-tag{color:#128c4b;font-weight:800}
+
+/* ---- predictive search results ---- */
+.predictive-search__results-list{list-style:none;margin:0;padding:8px 0}
+.predictive-search__results-list li a{display:flex;gap:14px;align-items:center;padding:10px 14px;text-decoration:none;color:rgb(var(--color-foreground));border-radius:12px}
+.predictive-search__results-list li a:hover{background:rgba(var(--color-foreground),.06)}
+.predictive-search__results-list img{width:52px;height:52px;object-fit:cover;border-radius:10px;background:#f3f6ee}
+.predictive-search__item-heading{font-weight:700}
+.predictive-search__item-vendor{display:block;font-size:13px;opacity:.7}
+.zy-search-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:24px}
+.zy-search-grid a{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid rgba(var(--color-foreground),.15);border-radius:16px;text-decoration:none;color:rgb(var(--color-foreground));background:#fff}
+.zy-search-grid img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+
+/* ---- checkout form errors ---- */
+.hv-field.invalid input,.hv-field.invalid select,.hv-field.invalid textarea{border-color:#b0283f!important;box-shadow:0 0 0 1px #b0283f}
+.hv-field.invalid .hv-err{display:block}
+.hv-err{display:none;color:#b0283f;font-size:13px;margin:6px 0 0}
+.hv-alert{background:#fdecec;border:1px solid #b0283f;color:#7c1d2c;border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.zy-wa-order{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:12px;border-radius:999px;background:#25d366;color:#fff;font-weight:800;font-size:16px;text-decoration:none;border:2px solid var(--j-ink);box-shadow:0 5px 0 var(--j-ink)}
+.zy-wa-order:hover{background:#20bd5a}
+
+/* ---- toast ---- */
+.zy-toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--j-ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:1200;max-width:min(92vw,480px);text-align:center}
+.zy-toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- qty stepper (Dawn quantity, larger targets) ---- */
+.j-pdp__qtyrow{display:flex;gap:12px;align-items:stretch;margin:14px 0}
+.zy-qty{display:inline-flex;align-items:center;border:2px solid var(--j-ink);border-radius:999px;overflow:hidden;background:#fff}
+.zy-qty button{width:46px;min-height:50px;background:none;border:0;font-size:20px;font-weight:800;color:var(--j-ink);cursor:pointer}
+.zy-qty input{width:44px;text-align:center;border:0;font-size:16px;font-weight:700;color:var(--j-ink);background:transparent}
+.j-pdp__qtyrow .j-pdp__atc{flex:1;margin:0}
+
+/* ---- gallery dots clickable ---- */
+.j-pdp__dots i{pointer-events:auto;cursor:pointer;width:10px;height:10px}
+.j-pdp__track{scroll-snap-type:x mandatory}
+.j-pdp__slide{scroll-snap-align:start}
+.j-pdp__slide img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---- journey meters animate ---- */
+.j-meter i{transition:width 1s ease}
+
+/* ---- video posters never shift layout ---- */
+.d-vid{background:#173322}
+.j-wall__vid video,.j-sham__vid video{width:100%;height:100%;object-fit:cover;display:block}
+.d-buy__video img,.d-buy__video video{object-position:top center}
+
+/* ---- reviews: video card play affordance ---- */
+.d-rcard__img{position:relative}
+.d-rcard__play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800;text-decoration:none;background:linear-gradient(180deg,transparent 55%,rgba(23,51,34,.55))}
+.d-rcard__play span{background:rgba(23,51,34,.75);border:2px solid #fff;border-radius:999px;padding:8px 16px}
+
+/* ---- track / thank-you cards ---- */
+.zy-card{background:#fff;border:2px solid var(--j-ink);border-radius:24px;box-shadow:0 5px 0 var(--j-ink);padding:28px;max-width:680px;margin:0 auto}
+.zy-order-num{font-family:var(--font-heading-family);font-size:34px;color:var(--j-ink)}
+.zy-tl{display:grid;gap:18px;margin:22px 0}
+.zy-tl__step{display:flex;gap:14px;align-items:flex-start}
+.zy-tl__dot{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2px solid var(--j-ink);display:grid;place-items:center;font-size:13px;background:#fff;color:var(--j-ink)}
+.zy-tl__step.done .zy-tl__dot{background:var(--j-lime)}
+.zy-sum-row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid rgba(23,51,34,.12)}
+.zy-sum-row.total{font-weight:800;border-bottom:0;font-size:18px}
+
+/* ---- info tabs switching (mirrors original inline rules) ---- */
+.j-tabs__wrap:has(#tb-zulfaya-1:checked) .j-tabs__p--1{display:block}
+.j-tabs__wrap:has(#tb-zulfaya-2:checked) .j-tabs__p--2{display:block}
+.j-tabs__wrap:has(#tb-zulfaya-3:checked) .j-tabs__p--3{display:block}
+.j-tabs__wrap:has(#tb-zulfaya-4:checked) .j-tabs__p--4{display:block}
+.j-tabs__wrap:has(#tb-zulfaya-1:checked) .j-tabs__t--1,
+.j-tabs__wrap:has(#tb-zulfaya-2:checked) .j-tabs__t--2,
+.j-tabs__wrap:has(#tb-zulfaya-3:checked) .j-tabs__t--3,
+.j-tabs__wrap:has(#tb-zulfaya-4:checked) .j-tabs__t--4{background:var(--j-ink);color:#fff;border-color:var(--j-ink)}
+.j-tabs__t{min-height:44px;display:inline-flex;align-items:center}
+
+/* ---- hair-concern filter (mirrors original types filter) ---- */
+.d-types:has(#dt-zulfaya-breakage:checked) .d-tile:not(.cat-breakage){display:none}
+.d-types:has(#dt-zulfaya-dry:checked) .d-tile:not(.cat-dry){display:none}
+.d-types:has(#dt-zulfaya-dull:checked) .d-tile:not(.cat-dull){display:none}
+.d-types__chips label{min-height:44px;display:inline-flex;align-items:center}
+
+/* ---- results filter chips as buttons ---- */
+button.j-rchip{font:inherit;text-align:left;min-height:44px}
+.j-rchip.is-on{background:var(--j-ink);color:#fff;border-color:var(--j-ink)}
+.j-res__item.zy-hide{display:none}
+
+/* ---- buy panel selected line + meter animation ---- */
+.d-buy__sel{margin:14px 0 0;font-size:15px}
+.j-meter span{transition:width 1.1s ease;display:block;height:100%}
+.j-how__list button{min-height:44px}
+.d-tile__snd{min-width:44px;min-height:44px}
+
+/* ---- cart drawer must start hidden (original inline style) ---- */
+.drawer{visibility:hidden}
+.drawer.active{visibility:visible}
+/* ---- review popup clears the sticky bar on phones ---- */
+@media(max-width:749px){.hv-pop{bottom:104px;max-width:min(320px,calc(100vw - 36px))}}
+@media(max-width:749px){
+  .j-pdp__gal{order:5}.j-pdp .d-opts{order:6}.j-pdp__qtyrow{order:7}.j-pdp__atc{order:8}.hv-buy-now{order:9}
+  .j-ben{order:10}.j-pdp__ings{order:11}.j-deliv{order:12}
+}
+/* journey DM media: cap height like original crop */
+.j-tl__card .j-dm__media video,.j-tl__card .j-dm__media img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.j-dms__wall .j-dm__media video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+/* popup stays under drawers; hidden while menu/cart open */
+.hv-pop{z-index:30}
+body.overflow-hidden .hv-pop{display:none}
+body:has(.menu-drawer-container[open]) .hv-pop{display:none}
+body:has(details[open] .search-modal) .hv-pop{display:none}
+/* WA float + popup clear the sticky bar on phones */
+@media (max-width:749px){
+  body.hv-sticky-on .hv-wa{bottom:134px!important}
+  body.hv-sticky-on .hv-pop{bottom:150px!important}
+}
+/* hz-sticky hidden until JS .is-on (original behavior) */
+.hz-sticky{transform:translateY(140%);transition:transform .3s ease}
+.hz-sticky.is-on{transform:none}
+.j-sham__pts b{margin-right:.35rem}
