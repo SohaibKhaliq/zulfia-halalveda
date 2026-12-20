@@ -203,7 +203,7 @@
     { name: 'Triple Pack', meta: 'Rs 2,499 · free delivery', url: 'shop/', img: 'assets/img/product-pack-3.jpg', kw: 'triple three 3 bottles pack price' },
     { name: 'Ingredients', meta: 'Rosemary, amla, shikakai, almond, hibiscus', url: '#ingredients', img: 'assets/img/scene-ingredients.jpg', kw: 'rosemary amla shikakai almond hibiscus ingredients' },
     { name: 'How to use', meta: 'Champi ka tareeqa', url: '#how-to-use', img: 'assets/img/scene-ritual.jpg', kw: 'use champi massage apply tareeqa' },
-    { name: 'Reviews', meta: '5.0 · 5 reviews', url: '#reviews', img: 'assets/img/product-pdp.jpg', kw: 'reviews rating customers' },
+    { name: 'Reviews', meta: 'Customers ke reviews', url: '#reviews', img: 'assets/img/product-pdp.jpg', kw: 'reviews rating customers' },
     { name: 'Track my order', meta: 'Order number se status dekhein', url: 'track-my-order/', img: 'assets/img/product-pack-1.jpg', kw: 'track order delivery status' },
     { name: 'Contact', meta: 'WhatsApp 0317 4709469', url: 'contact/', img: 'assets/img/product-pdp.jpg', kw: 'contact whatsapp help' }
   ];
@@ -267,21 +267,42 @@
 
   var form = $('[data-checkout-form]');
   if (form) {
+    var validators = {
+      'co-name': function (v) { return v.trim().length >= 3; },
+      'co-phone': function (v) { return /^(\+92|0)3\d{9}$/.test(v.replace(/[\s-]/g, '')); },
+      'co-address': function (v) { return v.trim().length >= 10; },
+      'co-city': function (v) { return v.trim().length >= 2; },
+      'co-province': function (v) { return v !== ''; }
+    };
+    function fieldValid(id) {
+      var f = document.getElementById(id);
+      return validators[id](f.value);
+    }
+    /* clear a field's error as soon as the corrected value is valid */
+    Object.keys(validators).forEach(function (id) {
+      var f = document.getElementById(id);
+      if (!f) return;
+      ['input', 'change'].forEach(function (evt) {
+        f.addEventListener(evt, function () {
+          var wrapF = f.closest('.field');
+          if (wrapF.classList.contains('invalid') && fieldValid(id)) wrapF.classList.remove('invalid');
+        });
+      });
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!cart.items.length) { toast('Cart khaali hai. Pehle pack add karein'); return; }
       var ok = true;
-      function check(id, valid) {
-        var f = document.getElementById(id), wrapF = f.closest('.field');
+      function check(id) {
+        var f = document.getElementById(id), wrapF = f.closest('.field'), valid = fieldValid(id);
         wrapF.classList.toggle('invalid', !valid); if (!valid) ok = false;
         return f.value.trim();
       }
-      var name = check('co-name', document.getElementById('co-name').value.trim().length >= 3);
-      var phoneRaw = document.getElementById('co-phone').value.replace(/[\s-]/g, '');
-      var phone = check('co-phone', /^(\+92|0)3\d{9}$/.test(phoneRaw));
-      var address = check('co-address', document.getElementById('co-address').value.trim().length >= 10);
-      var city = check('co-city', document.getElementById('co-city').value.trim().length >= 2);
-      var province = check('co-province', document.getElementById('co-province').value !== '');
+      var name = check('co-name');
+      var phone = check('co-phone');
+      var address = check('co-address');
+      var city = check('co-city');
+      var province = check('co-province');
       var notes = document.getElementById('co-notes').value.trim();
       if (!ok) { toast('Form mein kuch details reh gayi hain'); var firstBad = $('.field.invalid input, .field.invalid select, .field.invalid textarea'); if (firstBad) firstBad.focus(); return; }
       var counter = parseInt(localStorage.getItem(COUNTER_KEY) || '0', 10) || 0;
