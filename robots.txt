@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sohaibkhaliq.github.io/zulfia-halalveda/sitemap.xml
