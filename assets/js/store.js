@@ -13,7 +13,7 @@
   };
   var DELIVERY = 0; // free on every pack
 
-  function money(n) { return 'Rs ' + Number(n).toLocaleString('en-PK'); }
+  function money(n) { return 'Rs.' + Number(n).toLocaleString('en-US'); }
   function emptyCart() { return { items: [] }; }
   function findLine(cart, id) { for (var i = 0; i < cart.items.length; i++) if (cart.items[i].id === id) return cart.items[i]; return null; }
   function addToCart(cart, id, qty) {
