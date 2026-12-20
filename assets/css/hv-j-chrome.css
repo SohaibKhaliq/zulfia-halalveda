@@ -1,0 +1,47 @@
+/* Halalveda v12 header + footer */
+html body .j-top{background:#173322;color:#f6f1e7;font-size:13px;font-weight:600;letter-spacing:.01em;overflow:hidden}
+html body .j-top__track{position:relative;height:34px;max-width:1200px;margin:0 auto}
+html body .j-top__i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:0 12px;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s;white-space:nowrap}
+html body .j-top__i.is-on{opacity:1;transform:none}
+@media(min-width:990px){html body .j-top__track{display:flex;justify-content:center;gap:36px;height:36px}html body .j-top__i{position:static;opacity:1;transform:none;padding:0}}
+html body .section-header .header-wrapper{background:#f6f1e7;border-bottom:1px solid rgba(23,51,34,.08)}
+html body .section-header .header{padding-top:8px;padding-bottom:8px}
+@media(max-width:749px){html body .section-header .header{padding-top:4px;padding-bottom:4px;min-height:56px}html body .header__heading-logo{max-width:118px!important;height:auto}html body .header__heading-logo-wrapper{width:118px!important}}
+@media(min-width:990px){html body .header__heading-logo{max-width:170px!important;height:auto}html body .header__heading-logo-wrapper{width:170px!important}html body .header__inline-menu .header__menu-item{font-weight:600;color:#173322}}
+html body .header__icon{color:#173322}
+html body #cart-icon-bubble .cart-count-bubble{background:#173322;color:#f6f1e7}
+html body #cart-icon-bubble.j-cart--free .cart-count-bubble{background:#2a8a4a}
+html body .menu-drawer{background:#f6f1e7}
+html body .menu-drawer__menu-item{font-size:19px!important;font-weight:600;padding:13px 28px!important;color:#173322}
+html body .j-drawer{margin:8px 28px 18px;padding:16px;border-radius:16px;background:#fff;border:1px solid rgba(23,51,34,.1)}
+html body .j-drawer__rate{margin:0 0 4px;font-size:14px;color:#173322}
+html body .j-drawer__rate span{color:#e2a64a;letter-spacing:1px}
+html body .j-drawer__trust{margin:0 0 12px;font-size:12.5px;line-height:1.5;color:rgba(23,51,34,.7)}
+html body .j-drawer__wa{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:#25d366;color:#fff;font-weight:700;font-size:15px;padding:12px;text-decoration:none}
+html body .j-foot{background:#ece3d0;color:#173322;padding:44px 0 28px;font-size:14.5px}
+html body .j-foot a{color:#173322}
+html body .j-foot__trust{list-style:none;margin:0 0 34px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:990px){html body .j-foot__trust{grid-template-columns:repeat(4,1fr);gap:14px}}
+html body .j-foot__trust li{display:flex;align-items:center;gap:10px;background:#f6f1e7;border-radius:16px;padding:12px 14px}
+html body .j-foot__trust li>span{font-size:22px;line-height:1}
+html body .j-foot__trust b{display:block;font-size:14px}
+html body .j-foot__trust small{display:block;font-size:12px;opacity:.7;line-height:1.35}
+html body .j-foot__grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 20px;padding-bottom:28px;border-bottom:1px solid rgba(23,51,34,.12)}
+html body .j-foot__brand{grid-column:1/-1}
+@media(min-width:990px){html body .j-foot__grid{grid-template-columns:1.6fr 1fr 1fr;gap:40px}html body .j-foot__brand{grid-column:auto}}
+html body .j-foot__logo img{width:150px;height:auto;display:block}
+html body .j-foot__brand p{margin:12px 0 16px;max-width:380px;line-height:1.55;opacity:.85}
+html body .j-foot__wa{display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#173322;color:#f6f1e7!important;font-weight:700;padding:11px 18px;text-decoration:none}
+html body .j-foot__social{display:flex;gap:16px;margin-top:16px}
+html body .j-foot__social a{font-weight:700;font-size:13.5px;text-underline-offset:3px}
+html body .j-foot__col h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:#9a6a24}
+html body .j-foot__col ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+html body .j-foot__col a{text-decoration:none;font-weight:600}
+html body .j-foot__base{padding-top:20px;display:grid;gap:12px}
+html body .j-foot__orig{margin:0;font-size:13.5px;font-weight:600}
+html body .j-foot__pay{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+html body .j-foot__cod{font-size:12px;font-weight:700;background:#173322;color:#f6f1e7;border-radius:6px;padding:5px 8px}
+html body .j-foot__icon{height:24px;width:auto}
+html body .j-foot__copy{margin:0;font-size:12.5px;opacity:.7;line-height:1.7}
+html body .j-foot__copy a{text-decoration:none}
+@media(max-width:749px){html body .j-foot__trust li{flex-direction:column;align-items:flex-start;gap:6px;padding:12px}html body .j-foot__trust li>span{font-size:20px}html body .j-foot__trust b{font-size:13.5px}}
