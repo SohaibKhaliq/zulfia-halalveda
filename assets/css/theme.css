@@ -203,7 +203,8 @@ section.block{padding:80px 0}
 .pack-opt img{width:52px;height:52px;border-radius:8px;object-fit:cover}
 .pack-opt .po-name{font-weight:600;font-size:15px}
 .pack-opt .po-desc{font-size:13px;color:var(--secondary)}
-.pack-opt .po-price{margin-left:auto;text-align:right}
+.pack-opt .po-price{margin-left:auto;text-align:right;flex:none}
+.pack-opt .po-price .now,.pack-opt .po-price .was{white-space:nowrap}
 .pack-opt .po-price .now{font-weight:600;font-size:16px;display:block}
 .pack-opt .po-price .was{font-size:13px;color:var(--muted);text-decoration:line-through}
 .pack-opt .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--hairline);flex:none;position:relative}
@@ -412,8 +413,9 @@ body.no-sticky .wa-float{display:none}
 }
 @media (max-width:820px){
   .about-grid{grid-template-columns:1fr}
-  .wa-float{width:48px;height:48px;right:16px;bottom:88px}
+  .wa-float{width:48px;height:48px;right:16px;bottom:88px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s var(--ease),transform .2s var(--ease)}
   .wa-float .ic{width:22px;height:22px}
+  body.wa-show .wa-float{opacity:1;pointer-events:auto;transform:none}
   .hero-scene .hero-copy{padding-right:60px}
   .pdp{display:flex;flex-direction:column;gap:0}
   .pdp-media,.pdp-copy{display:contents}
