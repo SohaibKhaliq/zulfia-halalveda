@@ -51,6 +51,9 @@
     '<div class="toast" data-toast role="status"></div>';
   document.body.appendChild(chrome);
   if (/\/(checkout|cart|thank-you)\//.test(window.location.pathname)) document.body.classList.add('no-sticky'); else document.body.classList.add('has-sticky');
+  /* mobile: keep the WhatsApp float out of the first screen (hero / buy box) */
+  function waScroll() { document.body.classList.toggle('wa-show', window.scrollY > 480); }
+  window.addEventListener('scroll', waScroll, { passive: true }); waScroll();
 
   var drawer = $('[data-drawer]'), overlay = $('[data-overlay]'), toastEl = $('[data-toast]');
   var toastTimer = null;
