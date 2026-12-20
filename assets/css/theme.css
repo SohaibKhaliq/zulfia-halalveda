@@ -400,12 +400,13 @@ footer.site a:hover{color:#fdf6ea}
 }
 
 /* fix round (verification rework) */
+body.no-sticky .wa-float{display:none}
 .side-video-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px;padding-top:20px;border-top:1px solid var(--hairline-soft)}
 .side-video-cta .svc-price{font-size:14px;color:var(--secondary)}
 .side-video-cta .svc-price strong{font-size:18px;color:var(--ink)}
 .side-video-cta .svc-price .was{text-decoration:line-through;color:var(--muted);margin-left:8px}
 .about-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:32px;align-items:start;padding-bottom:8px}
-@media (max-width:1024px){
+@media (max-width:1280px){
   .toast{top:84px;bottom:auto;transform:translate(-50%,-16px);max-width:calc(100vw - 32px);text-align:center}
   .toast.show{transform:translate(-50%,0)}
 }
