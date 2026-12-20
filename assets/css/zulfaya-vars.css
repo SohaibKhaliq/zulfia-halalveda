@@ -1,0 +1,485 @@
+/* Zulfaya parity: original Halalveda design variables (fonts, color schemes, root settings) */
+
+      @font-face {
+  font-family: Questrial;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url(../fonts/questrial-400.woff2) format("woff2"),
+       url(../fonts/questrial-400.woff2) format("woff");
+}
+
+      
+      
+      
+      @font-face {
+  font-family: Archivo;
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url(../fonts/archivo-700.woff2) format("woff2"),
+       url(../fonts/archivo-700.woff2) format("woff");
+}
+
+
+      
+        :root,
+        .color-scheme-1 {
+          --color-background: 255,255,255;
+        
+          --gradient-background: #ffffff;
+        
+
+        
+
+        --color-foreground: 14,27,77;
+        --color-background-contrast: 191,191,191;
+        --color-shadow: 255,255,255;
+        --color-button: 53,158,8;
+        --color-button-text: 239,240,245;
+        --color-secondary-button: 255,255,255;
+        --color-secondary-button-text: 53,158,8;
+        --color-link: 53,158,8;
+        --color-badge-foreground: 14,27,77;
+        --color-badge-background: 255,255,255;
+        --color-badge-border: 14,27,77;
+        --payment-terms-background-color: rgb(255 255 255);
+      }
+      
+        
+        .color-scheme-2 {
+          --color-background: 53,158,8;
+        
+          --gradient-background: #359e08;
+        
+
+        
+
+        --color-foreground: 255,255,255;
+        --color-background-contrast: 12,37,2;
+        --color-shadow: 14,27,77;
+        --color-button: 14,27,77;
+        --color-button-text: 255,255,255;
+        --color-secondary-button: 53,158,8;
+        --color-secondary-button-text: 14,27,77;
+        --color-link: 14,27,77;
+        --color-badge-foreground: 255,255,255;
+        --color-badge-background: 53,158,8;
+        --color-badge-border: 255,255,255;
+        --payment-terms-background-color: rgb(53 158 8);
+      }
+      
+        
+        .color-scheme-3 {
+          --color-background: 53,158,8;
+        
+          --gradient-background: #359e08;
+        
+
+        
+
+        --color-foreground: 255,255,255;
+        --color-background-contrast: 12,37,2;
+        --color-shadow: 14,27,77;
+        --color-button: 255,255,255;
+        --color-button-text: 14,27,77;
+        --color-secondary-button: 53,158,8;
+        --color-secondary-button-text: 255,255,255;
+        --color-link: 255,255,255;
+        --color-badge-foreground: 255,255,255;
+        --color-badge-background: 53,158,8;
+        --color-badge-border: 255,255,255;
+        --payment-terms-background-color: rgb(53 158 8);
+      }
+      
+        
+        .color-scheme-4 {
+          --color-background: 71,112,219;
+        
+          --gradient-background: #4770db;
+        
+
+        
+
+        --color-foreground: 255,255,255;
+        --color-background-contrast: 27,57,136;
+        --color-shadow: 14,27,77;
+        --color-button: 255,255,255;
+        --color-button-text: 71,112,219;
+        --color-secondary-button: 71,112,219;
+        --color-secondary-button-text: 255,255,255;
+        --color-link: 255,255,255;
+        --color-badge-foreground: 255,255,255;
+        --color-badge-background: 71,112,219;
+        --color-badge-border: 255,255,255;
+        --payment-terms-background-color: rgb(71 112 219);
+      }
+      
+        
+        .color-scheme-5 {
+          --color-background: 227,36,2;
+        
+          --gradient-background: #e32402;
+        
+
+        
+
+        --color-foreground: 255,255,255;
+        --color-background-contrast: 101,16,1;
+        --color-shadow: 14,27,77;
+        --color-button: 255,255,255;
+        --color-button-text: 227,36,2;
+        --color-secondary-button: 227,36,2;
+        --color-secondary-button-text: 255,255,255;
+        --color-link: 255,255,255;
+        --color-badge-foreground: 255,255,255;
+        --color-badge-background: 227,36,2;
+        --color-badge-border: 255,255,255;
+        --payment-terms-background-color: rgb(227 36 2);
+      }
+      
+        
+        .color-scheme-6 {
+          --color-background: 238,245,233;
+        
+          --gradient-background: #eef5e9;
+        
+
+        
+
+        --color-foreground: 14,27,77;
+        --color-background-contrast: 170,205,145;
+        --color-shadow: 14,27,77;
+        --color-button: 53,158,8;
+        --color-button-text: 255,255,255;
+        --color-secondary-button: 238,245,233;
+        --color-secondary-button-text: 14,27,77;
+        --color-link: 14,27,77;
+        --color-badge-foreground: 14,27,77;
+        --color-badge-background: 238,245,233;
+        --color-badge-border: 14,27,77;
+        --payment-terms-background-color: rgb(238 245 233);
+      }
+      
+        
+        .color-scheme-7 {
+          --color-background: 31,61,36;
+        
+          --gradient-background: #1f3d24;
+        
+
+        
+
+        --color-foreground: 255,255,255;
+        --color-background-contrast: 40,78,46;
+        --color-shadow: 31,61,36;
+        --color-button: 53,158,8;
+        --color-button-text: 255,255,255;
+        --color-secondary-button: 31,61,36;
+        --color-secondary-button-text: 255,255,255;
+        --color-link: 255,255,255;
+        --color-badge-foreground: 255,255,255;
+        --color-badge-background: 31,61,36;
+        --color-badge-border: 255,255,255;
+        --payment-terms-background-color: rgb(31 61 36);
+      }
+      
+        
+        .color-scheme-8 {
+          --color-background: 246,241,231;
+        
+          --gradient-background: #f6f1e7;
+        
+
+        
+
+        --color-foreground: 23,51,34;
+        --color-background-contrast: 211,187,138;
+        --color-shadow: 23,51,34;
+        --color-button: 23,51,34;
+        --color-button-text: 246,241,231;
+        --color-secondary-button: 246,241,231;
+        --color-secondary-button-text: 23,51,34;
+        --color-link: 23,51,34;
+        --color-badge-foreground: 23,51,34;
+        --color-badge-background: 246,241,231;
+        --color-badge-border: 23,51,34;
+        --payment-terms-background-color: rgb(246 241 231);
+      }
+      
+        
+        .color-scheme-9 {
+          --color-background: 23,51,34;
+        
+          --gradient-background: #173322;
+        
+
+        
+
+        --color-foreground: 246,241,231;
+        --color-background-contrast: 31,69,46;
+        --color-shadow: 0,0,0;
+        --color-button: 226,166,74;
+        --color-button-text: 23,51,34;
+        --color-secondary-button: 23,51,34;
+        --color-secondary-button-text: 246,241,231;
+        --color-link: 246,241,231;
+        --color-badge-foreground: 246,241,231;
+        --color-badge-background: 23,51,34;
+        --color-badge-border: 246,241,231;
+        --payment-terms-background-color: rgb(23 51 34);
+      }
+      
+        
+        .color-scheme-10 {
+          --color-background: 236,227,208;
+        
+          --gradient-background: #ece3d0;
+        
+
+        
+
+        --color-foreground: 23,51,34;
+        --color-background-contrast: 199,173,117;
+        --color-shadow: 23,51,34;
+        --color-button: 23,51,34;
+        --color-button-text: 246,241,231;
+        --color-secondary-button: 236,227,208;
+        --color-secondary-button-text: 23,51,34;
+        --color-link: 23,51,34;
+        --color-badge-foreground: 23,51,34;
+        --color-badge-background: 236,227,208;
+        --color-badge-border: 23,51,34;
+        --payment-terms-background-color: rgb(236 227 208);
+      }
+      
+
+      body, .color-scheme-1, .color-scheme-2, .color-scheme-3, .color-scheme-4, .color-scheme-5, .color-scheme-6, .color-scheme-7, .color-scheme-8, .color-scheme-9, .color-scheme-10 {
+        color: rgba(var(--color-foreground), 0.75);
+        background-color: rgb(var(--color-background));
+      }
+
+      :root {
+        --font-body-family: Questrial, sans-serif;
+        --font-body-style: normal;
+        --font-body-weight: 400;
+        --font-body-weight-bold: 700;
+
+        --font-heading-family: Archivo, sans-serif;
+        --font-heading-style: normal;
+        --font-heading-weight: 700;
+
+        --font-body-scale: 1.05;
+        --font-heading-scale: 1.0476190476190477;
+
+        --media-padding: px;
+        --media-border-opacity: 0.1;
+        --media-border-width: 0px;
+        --media-radius: 20px;
+        --media-shadow-opacity: 0.0;
+        --media-shadow-horizontal-offset: 0px;
+        --media-shadow-vertical-offset: 4px;
+        --media-shadow-blur-radius: 5px;
+        --media-shadow-visible: 0;
+
+        --page-width: 120rem;
+        --page-width-margin: 0rem;
+
+        --product-card-image-padding: 1.6rem;
+        --product-card-corner-radius: 1.8rem;
+        --product-card-text-alignment: left;
+        --product-card-border-width: 0.1rem;
+        --product-card-border-opacity: 1.0;
+        --product-card-shadow-opacity: 0.0;
+        --product-card-shadow-visible: 0;
+        --product-card-shadow-horizontal-offset: 0.0rem;
+        --product-card-shadow-vertical-offset: 0.4rem;
+        --product-card-shadow-blur-radius: 0.5rem;
+
+        --collection-card-image-padding: 1.6rem;
+        --collection-card-corner-radius: 1.8rem;
+        --collection-card-text-alignment: left;
+        --collection-card-border-width: 0.1rem;
+        --collection-card-border-opacity: 1.0;
+        --collection-card-shadow-opacity: 0.0;
+        --collection-card-shadow-visible: 0;
+        --collection-card-shadow-horizontal-offset: 0.0rem;
+        --collection-card-shadow-vertical-offset: 0.4rem;
+        --collection-card-shadow-blur-radius: 0.5rem;
+
+        --blog-card-image-padding: 1.6rem;
+        --blog-card-corner-radius: 1.8rem;
+        --blog-card-text-alignment: left;
+        --blog-card-border-width: 0.1rem;
+        --blog-card-border-opacity: 1.0;
+        --blog-card-shadow-opacity: 0.0;
+        --blog-card-shadow-visible: 0;
+        --blog-card-shadow-horizontal-offset: 0.0rem;
+        --blog-card-shadow-vertical-offset: 0.4rem;
+        --blog-card-shadow-blur-radius: 0.5rem;
+
+        --badge-corner-radius: 0.0rem;
+
+        --popup-border-width: 1px;
+        --popup-border-opacity: 0.1;
+        --popup-corner-radius: 18px;
+        --popup-shadow-opacity: 0.0;
+        --popup-shadow-horizontal-offset: 0px;
+        --popup-shadow-vertical-offset: 4px;
+        --popup-shadow-blur-radius: 5px;
+
+        --drawer-border-width: 0px;
+        --drawer-border-opacity: 0.1;
+        --drawer-shadow-opacity: 0.0;
+        --drawer-shadow-horizontal-offset: 0px;
+        --drawer-shadow-vertical-offset: 4px;
+        --drawer-shadow-blur-radius: 5px;
+
+        --spacing-sections-desktop: 0px;
+        --spacing-sections-mobile: 0px;
+
+        --grid-desktop-vertical-spacing: 28px;
+        --grid-desktop-horizontal-spacing: 28px;
+        --grid-mobile-vertical-spacing: 14px;
+        --grid-mobile-horizontal-spacing: 14px;
+
+        --text-boxes-border-opacity: 0.1;
+        --text-boxes-border-width: 0px;
+        --text-boxes-radius: 20px;
+        --text-boxes-shadow-opacity: 0.0;
+        --text-boxes-shadow-visible: 0;
+        --text-boxes-shadow-horizontal-offset: 0px;
+        --text-boxes-shadow-vertical-offset: 4px;
+        --text-boxes-shadow-blur-radius: 5px;
+
+        --buttons-radius: 40px;
+        --buttons-radius-outset: 41px;
+        --buttons-border-width: 1px;
+        --buttons-border-opacity: 1.0;
+        --buttons-shadow-opacity: 0.0;
+        --buttons-shadow-visible: 0;
+        --buttons-shadow-horizontal-offset: 0px;
+        --buttons-shadow-vertical-offset: 4px;
+        --buttons-shadow-blur-radius: 5px;
+        --buttons-border-offset: 0.3px;
+
+        --inputs-radius: 26px;
+        --inputs-border-width: 1px;
+        --inputs-border-opacity: 0.55;
+        --inputs-shadow-opacity: 0.0;
+        --inputs-shadow-horizontal-offset: 0px;
+        --inputs-margin-offset: 0px;
+        --inputs-shadow-vertical-offset: 4px;
+        --inputs-shadow-blur-radius: 5px;
+        --inputs-radius-outset: 27px;
+
+        --variant-pills-radius: 40px;
+        --variant-pills-border-width: 1px;
+        --variant-pills-border-opacity: 0.55;
+        --variant-pills-shadow-opacity: 0.0;
+        --variant-pills-shadow-horizontal-offset: 0px;
+        --variant-pills-shadow-vertical-offset: 4px;
+        --variant-pills-shadow-blur-radius: 5px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+
+      html {
+        box-sizing: border-box;
+        font-size: calc(var(--font-body-scale) * 62.5%);
+        height: 100%;
+      }
+
+      body {
+        display: grid;
+        grid-template-rows: auto auto 1fr auto;
+        grid-template-columns: 100%;
+        min-height: 100%;
+        margin: 0;
+        font-size: 1.5rem;
+        letter-spacing: 0.06rem;
+        line-height: calc(1 + 0.8 / var(--font-body-scale));
+        font-family: var(--font-body-family);
+        font-style: var(--font-body-style);
+        font-weight: var(--font-body-weight);
+      }
+
+      @media screen and (min-width: 750px) {
+        body {
+          font-size: 1.6rem;
+        }
+      }
+    
+/* header inline styles (original) */
+
+  header-drawer {
+    justify-self: start;
+    margin-left: -1.2rem;
+  }@media screen and (min-width: 990px) {
+      header-drawer {
+        display: none;
+      }
+    }.menu-drawer-container {
+    display: flex;
+  }
+
+  .list-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .list-menu--inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+  }
+
+  summary.list-menu__item {
+    padding-right: 2.7rem;
+  }
+
+  .list-menu__item {
+    display: flex;
+    align-items: center;
+    line-height: calc(1 + 0.3 / var(--font-body-scale));
+  }
+
+  .list-menu__item--link {
+    text-decoration: none;
+    padding-bottom: 1rem;
+    padding-top: 1rem;
+    line-height: calc(1 + 0.8 / var(--font-body-scale));
+  }
+
+  @media screen and (min-width: 750px) {
+    .list-menu__item--link {
+      padding-bottom: 0.5rem;
+      padding-top: 0.5rem;
+    }
+  }
+
+.header {
+    padding: 4px 3rem 4px 3rem;
+  }
+
+  .section-header {
+    position: sticky; /* This is for fixing a Safari z-index issue. PR #2147 */
+    margin-bottom: 0px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-header {
+      margin-bottom: 0px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .header {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+  }
