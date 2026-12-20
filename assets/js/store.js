@@ -8,8 +8,8 @@
   var WHATSAPP = '923174709469';
   var PRODUCTS = {
     'pack-1': { id: 'pack-1', name: 'Zulfaya Botanics Hair Oil 120ml — 1 bottle', short: '1 bottle', bottles: 1, price: 999, was: 1300, img: 'assets/img/product-pack-1.jpg', alt: 'One bottle of Zulfaya Botanics Hair Oil 120ml with gold cap and maroon label' },
-    'pack-2': { id: 'pack-2', name: 'Zulfaya Botanics Hair Oil 120ml — Buy 2 Combo', short: 'Buy 2 Combo', bottles: 2, price: 1699, was: 2200, img: 'assets/img/product-pack-2.jpg', alt: 'Zulfaya Botanics Hair Oil 120ml bottle, Buy 2 Combo pack' },
-    'pack-3': { id: 'pack-3', name: 'Zulfaya Botanics Hair Oil 120ml — Triple Pack', short: 'Triple Pack', bottles: 3, price: 2499, was: 3200, img: 'assets/img/product-pack-3.jpg', alt: 'Zulfaya Botanics Hair Oil 120ml bottle, Triple Pack' }
+    'pack-2': { id: 'pack-2', name: 'Zulfaya Botanics Hair Oil 120ml — Buy 2 Combo', short: 'Buy 2 Combo', bottles: 2, price: 1699, was: 2200, img: 'assets/img/product-pack-2.jpg', alt: 'Two bottles of Zulfaya Botanics Hair Oil 120ml — Buy 2 Combo' },
+    'pack-3': { id: 'pack-3', name: 'Zulfaya Botanics Hair Oil 120ml — Triple Pack', short: 'Triple Pack', bottles: 3, price: 2499, was: 3200, img: 'assets/img/product-pack-3.jpg', alt: 'Three bottles of Zulfaya Botanics Hair Oil 120ml — Triple Pack' }
   };
   var DELIVERY = 0; // free on every pack
 
