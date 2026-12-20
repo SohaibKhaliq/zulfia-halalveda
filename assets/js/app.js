@@ -45,9 +45,9 @@
     '</div></div>' +
     '<div class="sticky-bar" data-sticky>' +
       '<div class="sb-price"><span data-sb-name>Hair Oil 120ml</span><strong class="num" data-sb-price>' + S.money(999) + '</strong></div>' +
-      '<button class="btn btn-primary" data-sb-order>Order karein</button>' +
+      '<button class="btn btn-primary" data-sb-order>Order now</button>' +
     '</div>' +
-    '<a class="wa-float" href="https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Assalamualaikum, mujhe Zulfaya Botanics Hair Oil ke baray mein maloomat chahiye.') + '" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">' + icon('chat') + '</a>' +
+    '<a class="wa-float" href="https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Hello! I would like some information about Zulfaya Botanics Hair Oil.') + '" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">' + icon('chat') + '</a>' +
     '<div class="toast" data-toast role="status"></div>';
   document.body.appendChild(chrome);
   if (/\/(checkout|cart|thank-you)\//.test(window.location.pathname)) document.body.classList.add('no-sticky'); else document.body.classList.add('has-sticky');
@@ -83,14 +83,14 @@
   function renderDrawer() {
     var body = $('[data-drawer-body]'), foot = $('[data-drawer-foot]'), t = S.totals(cart);
     if (!cart.items.length) {
-      body.innerHTML = '<div class="empty-state"><p>Your cart is empty. Apna pack chunein aur order karein.</p><a class="btn btn-primary" href="' + BASE + 'shop/">Shop packs</a></div>';
+      body.innerHTML = '<div class="empty-state"><p>Your cart is empty. Choose your pack and place your order.</p><a class="btn btn-primary" href="' + BASE + 'shop/">Shop packs</a></div>';
       foot.innerHTML = ''; return;
     }
     body.innerHTML = cart.items.map(function (l) { return lineHTML(l, true); }).join('');
     foot.innerHTML = summaryHTML(t) +
       '<a class="btn btn-primary btn-block" style="margin-top:16px" href="' + BASE + 'checkout/">Checkout — cash on delivery</a>' +
       '<a class="btn btn-wa btn-block" style="margin-top:8px" target="_blank" rel="noopener" href="' + S.waLink(cart.items, null, t.total) + '">Order on WhatsApp</a>' +
-      '<p class="muted" style="font-size:13px;margin-top:12px;text-align:center">Delivery free hai. Payment parcel milne par cash dein.</p>';
+      '<p class="muted" style="font-size:13px;margin-top:12px;text-align:center">Delivery is free. Pay in cash when your order arrives.</p>';
     bindQty(body);
   }
   function renderCount() {
@@ -119,7 +119,7 @@
       var qtyEl = $('[data-pdp-qty]');
       var qty = (btn.hasAttribute('data-use-qty') && qtyEl) ? qtyEl.value : 1;
       S.addToCart(cart, id, qty); persist(); openDrawer();
-      toast(S.PRODUCTS[id].short + ' cart mein add ho gaya');
+      toast(S.PRODUCTS[id].short + ' added to cart');
     });
   });
   $$('[data-buy-now]').forEach(function (btn) {
@@ -157,7 +157,7 @@
   // Rebind dynamic add/buy after selection changes attribute (delegated)
   document.addEventListener('click', function (e) {
     var add = e.target.closest('[data-sel-add]'), buy = e.target.closest('[data-sel-buy]');
-    if (add) { S.addToCart(cart, selected, ($('[data-pdp-qty]') || {}).value || 1); persist(); openDrawer(); toast(S.PRODUCTS[selected].short + ' cart mein add ho gaya'); }
+    if (add) { S.addToCart(cart, selected, ($('[data-pdp-qty]') || {}).value || 1); persist(); openDrawer(); toast(S.PRODUCTS[selected].short + ' added to cart'); }
     if (buy) { S.addToCart(cart, selected, ($('[data-pdp-qty]') || {}).value || 1); persist(); window.location.href = BASE + 'checkout/'; }
   });
   selectPack('pack-1');
@@ -200,14 +200,14 @@
 
   /* ---- search ---- */
   var INDEX = [
-    { name: 'Zulfaya Botanics Hair Oil 120ml', meta: 'Product · Rs 999 se shuru', url: 'products/zulfaya-botanics-hair-oil-120ml/', img: 'assets/img/product-pdp.jpg', kw: 'oil hair product bottle 120ml' },
+    { name: 'Zulfaya Botanics Hair Oil 120ml', meta: 'Product · from Rs 999', url: 'products/zulfaya-botanics-hair-oil-120ml/', img: 'assets/img/product-pdp.jpg', kw: 'oil hair product bottle 120ml' },
     { name: '1 bottle pack', meta: 'Rs 999 · free delivery', url: 'shop/', img: 'assets/img/product-pack-1.jpg', kw: 'single one pack price' },
     { name: 'Buy 2 Combo', meta: 'Rs 1,699 · free delivery', url: 'shop/', img: 'assets/img/product-pack-2.jpg', kw: 'combo two 2 bottles pack price' },
     { name: 'Triple Pack', meta: 'Rs 2,499 · free delivery', url: 'shop/', img: 'assets/img/product-pack-3.jpg', kw: 'triple three 3 bottles pack price' },
     { name: 'Ingredients', meta: 'Rosemary, amla, shikakai, almond, hibiscus', url: '#ingredients', img: 'assets/img/scene-ingredients.jpg', kw: 'rosemary amla shikakai almond hibiscus ingredients' },
-    { name: 'How to use', meta: 'Champi ka tareeqa', url: '#how-to-use', img: 'assets/img/scene-ritual.jpg', kw: 'use champi massage apply tareeqa' },
-    { name: 'Reviews', meta: 'Customers ke reviews', url: '#reviews', img: 'assets/img/product-pdp.jpg', kw: 'reviews rating customers' },
-    { name: 'Track my order', meta: 'Order number se status dekhein', url: 'track-my-order/', img: 'assets/img/product-pack-1.jpg', kw: 'track order delivery status' },
+    { name: 'How to use', meta: 'Scalp massage guide', url: '#how-to-use', img: 'assets/img/scene-ritual.jpg', kw: 'use massage apply champi ritual how' },
+    { name: 'Reviews', meta: 'Customer reviews', url: '#reviews', img: 'assets/img/product-pdp.jpg', kw: 'reviews rating customers' },
+    { name: 'Track my order', meta: 'Check status with your order number', url: 'track-my-order/', img: 'assets/img/product-pack-1.jpg', kw: 'track order delivery status' },
     { name: 'Contact', meta: 'WhatsApp 0317 4709469', url: 'contact/', img: 'assets/img/product-pdp.jpg', kw: 'contact whatsapp help' }
   ];
   var searchOverlay = $('[data-search-overlay]'), searchInput = $('#zy-search-input'), searchResults = $('[data-search-results]');
@@ -217,7 +217,7 @@
     searchResults.innerHTML = hits.length ? hits.map(function (i) {
       var url = i.url.charAt(0) === '#' ? (BASE || '') + i.url : BASE + i.url;
       return '<a href="' + url + '"><img src="' + BASE + i.img + '" alt=""><span><span class="sr-name">' + esc(i.name) + '</span><br><span class="sr-meta">' + esc(i.meta) + '</span></span></a>';
-    }).join('') : '<p class="muted" style="padding:12px">Kuch nahi mila. "Hair oil" ya "ingredients" likh kar dekhein.</p>';
+    }).join('') : '<p class="muted" style="padding:12px">Nothing found. Try "hair oil" or "ingredients".</p>';
   }
   function openSearch() { searchOverlay.classList.add('open'); renderSearch(''); setTimeout(function () { searchInput.focus(); }, 30); }
   function closeSearch() { searchOverlay.classList.remove('open'); }
@@ -233,7 +233,7 @@
       pageResults.innerHTML = hits.length ? hits.map(function (i) {
         var url = i.url.charAt(0) === '#' ? BASE + i.url : BASE + i.url;
         return '<a href="' + url + '"><img src="' + BASE + i.img + '" alt=""><span><span class="sr-name">' + esc(i.name) + '</span><br><span class="sr-meta">' + esc(i.meta) + '</span></span></a>';
-      }).join('') : '<p class="muted">Kuch nahi mila.</p>';
+      }).join('') : '<p class="muted">Nothing found.</p>';
     };
     searchPageInput.addEventListener('input', runPage); runPage();
   }
@@ -243,28 +243,41 @@
     var wrap = $('[data-cart-page]'); if (!wrap) return;
     var t = S.totals(cart);
     if (!cart.items.length) {
-      wrap.innerHTML = '<div class="empty-state"><h2>Cart khaali hai</h2><p>Abhi koi pack add nahi hua. Apna pack chunein, delivery bilkul free hai.</p><a class="btn btn-primary" href="' + BASE + 'shop/">Shop packs</a></div>';
+      wrap.innerHTML = '<div class="empty-state"><h2>Your cart is empty</h2><p>No pack has been added yet. Choose your pack — delivery is completely free.</p><a class="btn btn-primary" href="' + BASE + 'shop/">Shop packs</a></div>';
       return;
     }
     wrap.innerHTML = '<div class="cart-grid"><div class="cart-lines">' + cart.items.map(function (l) { return lineHTML(l, false); }).join('') +
       '</div><aside class="summary"><h2>Order summary</h2>' + summaryHTML(t) +
       '<a class="btn btn-primary btn-block" style="margin-top:16px" href="' + BASE + 'checkout/">Checkout — cash on delivery</a>' +
       '<a class="btn btn-wa btn-block" style="margin-top:8px" target="_blank" rel="noopener" href="' + S.waLink(cart.items, null, t.total) + '">Order on WhatsApp</a>' +
-      '<p class="muted" style="font-size:13px;margin-top:12px">Payment parcel milne par cash dein. Delivery 3 se 5 din mein, bilkul free.</p></aside></div>';
+      '<p class="muted" style="font-size:13px;margin-top:12px">Pay in cash when your order arrives. Delivery in 3 to 5 days, completely free.</p></aside></div>';
     bindQty(wrap);
   }
   renderCartPage();
 
   /* ---- checkout ---- */
+  function customerFromForm() {
+    function val(id) { var f = document.getElementById(id); return f ? f.value.trim() : ''; }
+    return { name: val('co-name'), phone: val('co-phone'), address: val('co-address'), city: val('co-city'), province: val('co-province'), notes: val('co-notes') };
+  }
+  function updateCheckoutWA() {
+    var links = $$('[data-checkout-wa]'); if (!links.length) return;
+    var t = S.totals(cart);
+    var href = cart.items.length ? S.waLink(cart.items, customerFromForm(), t.total) : 'https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Hello! I want to order Zulfaya Botanics Hair Oil 120ml.');
+    links.forEach(function (a) { a.href = href; });
+  }
   function renderCheckoutSummary() {
     var el = $('[data-checkout-summary]'); if (!el) return;
     var t = S.totals(cart);
-    if (!cart.items.length) { el.innerHTML = '<h2>Order summary</h2><p class="muted" style="margin-top:8px">Cart khaali hai.</p><a class="btn btn-primary btn-block" style="margin-top:16px" href="' + BASE + 'shop/">Shop packs</a>'; return; }
+    if (!cart.items.length) { el.innerHTML = '<h2>Order summary</h2><p class="muted" style="margin-top:8px">Your cart is empty.</p><a class="btn btn-primary btn-block" style="margin-top:16px" href="' + BASE + 'shop/">Shop packs</a>'; return; }
     el.innerHTML = '<h2>Order summary</h2>' + cart.items.map(function (l) {
       var p = S.PRODUCTS[l.id];
       return '<div class="sum-row"><span>' + esc(p.short) + ' × ' + l.qty + '</span><span class="num">' + S.money(p.price * l.qty) + '</span></div>';
     }).join('') + summaryHTML(t) +
-      '<div class="pay-note" style="margin-top:16px">' + icon('truck') + '<span>Cash on delivery. Parcel milne par <strong class="num">' + S.money(t.total) + '</strong> cash dein. Delivery free hai, 3 se 5 din lag sakte hain.</span></div>';
+      '<div class="pay-note" style="margin-top:16px">' + icon('truck') + '<span>Cash on delivery. Pay <strong class="num">' + S.money(t.total) + '</strong> in cash when your order arrives. Delivery is free and usually takes 3 to 5 days.</span></div>' +
+      '<a class="btn btn-wa btn-block checkout-wa" data-checkout-wa target="_blank" rel="noopener" href="' + S.waLink(cart.items, null, t.total) + '">Order on WhatsApp</a>' +
+      '<p class="checkout-alt muted" style="font-size:13px;margin-top:12px;text-align:center">Your pack, total and the details you enter are included in the WhatsApp message.</p>';
+    updateCheckoutWA();
   }
   renderCheckoutSummary();
 
@@ -292,9 +305,14 @@
         });
       });
     });
+    ['co-name', 'co-phone', 'co-address', 'co-city', 'co-province', 'co-notes'].forEach(function (id) {
+      var f = document.getElementById(id);
+      if (f) ['input', 'change'].forEach(function (evt) { f.addEventListener(evt, updateCheckoutWA); });
+    });
+    updateCheckoutWA();
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!cart.items.length) { toast('Cart khaali hai. Pehle pack add karein'); return; }
+      if (!cart.items.length) { toast('Your cart is empty. Please add a pack first.'); return; }
       var ok = true;
       function check(id) {
         var f = document.getElementById(id), wrapF = f.closest('.field'), valid = fieldValid(id);
@@ -307,7 +325,7 @@
       var city = check('co-city');
       var province = check('co-province');
       var notes = document.getElementById('co-notes').value.trim();
-      if (!ok) { toast('Form mein kuch details reh gayi hain'); var firstBad = $('.field.invalid input, .field.invalid select, .field.invalid textarea'); if (firstBad) firstBad.focus(); return; }
+      if (!ok) { toast('Some details are missing from the form.'); var firstBad = $('.field.invalid input, .field.invalid select, .field.invalid textarea'); if (firstBad) firstBad.focus(); return; }
       var counter = parseInt(localStorage.getItem(COUNTER_KEY) || '0', 10) || 0;
       var orderId = S.nextOrderId(counter);
       var t = S.totals(cart);
@@ -325,19 +343,19 @@
     var id = new URLSearchParams(window.location.search).get('order');
     var orders = loadOrders(), order = orders.filter(function (o) { return o.id === id; })[0] || orders[orders.length - 1];
     if (!order) {
-      ty.innerHTML = '<div class="empty-state"><h2>Order nahi mila</h2><p>Is device par koi recent order save nahi hai. Agar aap ne order kiya tha to WhatsApp par rabta karein.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/' + S.WHATSAPP + '">WhatsApp karein</a></div>';
+      ty.innerHTML = '<div class="empty-state"><h2>Order not found</h2><p>No recent order is saved on this device. If you placed an order, please contact us on WhatsApp.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/' + S.WHATSAPP + '">Message on WhatsApp</a></div>';
     } else {
       var wa = S.waLink(order.items, order.customer, order.total, order.id);
-      ty.innerHTML = '<div class="success-card"><div class="eyebrow">' + icon('check') + ' Order mil gaya</div>' +
-        '<h2 style="font-size:30px">Shukriya, ' + esc(order.customer.name.split(' ')[0]) + '</h2>' +
-        '<p class="secondary" style="margin-top:10px">Aap ka order save ho gaya hai. Confirmation ke liye neeche WhatsApp button se order bhej dein, hum jald rabta karenge. Payment parcel milne par cash dein.</p>' +
+      ty.innerHTML = '<div class="success-card"><div class="eyebrow">' + icon('check') + ' Order received</div>' +
+        '<h2 style="font-size:30px">Thank you, ' + esc(order.customer.name.split(' ')[0]) + '</h2>' +
+        '<p class="secondary" style="margin-top:10px">Your order has been saved. To confirm, send it with the WhatsApp button below and we will get back to you soon. Pay in cash when your order arrives.</p>' +
         '<p style="margin-top:20px">Order number</p><p class="order-num num">' + esc(order.id) + '</p>' +
         '<div style="margin-top:20px">' + order.items.map(function (l) { var p = S.PRODUCTS[l.id]; return '<div class="sum-row"><span>' + esc(p.short) + ' × ' + l.qty + '</span><span class="num">' + S.money(p.price * l.qty) + '</span></div>'; }).join('') +
         '<div class="sum-row"><span>Delivery</span><span class="free-tag">Free</span></div>' +
         '<div class="sum-row total"><span>Total (cash on delivery)</span><span class="num">' + S.money(order.total) + '</span></div></div>' +
         '<p class="secondary" style="margin-top:16px;font-size:14px">Delivery address: ' + esc(order.customer.address) + ', ' + esc(order.customer.city) + ', ' + esc(order.customer.province) + ' · ' + esc(order.customer.phone) + '</p>' +
-        '<div style="display:grid;gap:10px;margin-top:24px"><a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="' + wa + '">WhatsApp par order confirm karein</a>' +
-        '<a class="btn btn-quiet btn-block" href="' + BASE + 'track-my-order/?order=' + encodeURIComponent(order.id) + '">Order track karein</a></div></div>';
+        '<div style="display:grid;gap:10px;margin-top:24px"><a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="' + wa + '">Confirm your order on WhatsApp</a>' +
+        '<a class="btn btn-quiet btn-block" href="' + BASE + 'track-my-order/?order=' + encodeURIComponent(order.id) + '">Track your order</a></div></div>';
     }
   }
 
@@ -349,7 +367,7 @@
       id = (id || '').trim().toUpperCase();
       var orders = loadOrders(), order = orders.filter(function (o) { return o.id === id; })[0];
       if (!order) {
-        result.innerHTML = '<div class="empty-state"><h2>Order nahi mila</h2><p>Order number dobara check karein, jaise ZY-1001. Tracking sirf isi device par kiye gaye orders dikhati hai. Kisi aur order ke liye WhatsApp par poochein.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Assalamualaikum, mujhe apne order ' + id + ' ki update chahiye.') + '">WhatsApp par poochein</a></div>';
+        result.innerHTML = '<div class="empty-state"><h2>Order not found</h2><p>Please check your order number again, e.g. ZY-1001. Tracking only shows orders placed on this device. For any other order, please ask us on WhatsApp.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Hello! I would like an update on my order ' + id + '.') + '">Ask on WhatsApp</a></div>';
         return;
       }
       var d = new Date(order.date);
@@ -357,11 +375,11 @@
       result.innerHTML = '<div class="success-card"><p>Order number</p><p class="order-num num">' + esc(order.id) + '</p>' +
         '<p class="secondary" style="margin-top:8px">' + order.items.map(function (l) { return esc(S.PRODUCTS[l.id].short) + ' × ' + l.qty; }).join(', ') + ' · Total ' + S.money(order.total) + ' (cash on delivery)</p>' +
         '<div class="timeline">' +
-        '<div class="tl-step done"><span class="tl-dot">' + icon('check') + '</span><div><h3>Order placed</h3><p>' + dateStr + ' ko order mil gaya</p></div></div>' +
-        '<div class="tl-step"><span class="tl-dot"></span><div><h3>WhatsApp confirmation</h3><p>Hum WhatsApp par confirm karenge. Jaldi ke liye aap bhi message kar sakte hain</p></div></div>' +
-        '<div class="tl-step"><span class="tl-dot"></span><div><h3>Shipped</h3><p>Parcel courier ko de diya jayega</p></div></div>' +
-        '<div class="tl-step"><span class="tl-dot"></span><div><h3>Delivered</h3><p>Parcel milne par cash payment karein. Delivery 3 se 5 din mein hoti hai</p></div></div></div>' +
-        '<a class="btn btn-wa btn-block" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Assalamualaikum, mujhe apne order ' + order.id + ' ki update chahiye.') + '">WhatsApp par update poochein</a></div>';
+        '<div class="tl-step done"><span class="tl-dot">' + icon('check') + '</span><div><h3>Order placed</h3><p>' + dateStr + ' — order received</p></div></div>' +
+        '<div class="tl-step"><span class="tl-dot"></span><div><h3>WhatsApp confirmation</h3><p>We will confirm on WhatsApp. You can also message us if you need it sooner.</p></div></div>' +
+        '<div class="tl-step"><span class="tl-dot"></span><div><h3>Shipped</h3><p>Your order will be handed to the courier.</p></div></div>' +
+        '<div class="tl-step"><span class="tl-dot"></span><div><h3>Delivered</h3><p>Pay in cash when your order arrives. Delivery usually takes 3 to 5 days.</p></div></div></div>' +
+        '<a class="btn btn-wa btn-block" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Hello! I would like an update on my order ' + order.id + '.') + '">Ask for an update on WhatsApp</a></div>';
     }
     trackForm.addEventListener('submit', function (e) { e.preventDefault(); showTrack(document.getElementById('track-id').value); });
     var q = new URLSearchParams(window.location.search).get('order');
@@ -373,8 +391,8 @@
   if (contactForm) contactForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var n = document.getElementById('ct-name').value.trim(), m = document.getElementById('ct-msg').value.trim();
-    if (n.length < 3 || m.length < 5) { toast('Name aur message likh dein'); return; }
-    window.open('https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Assalamualaikum, mera naam ' + n + ' hai. ' + m), '_blank');
+    if (n.length < 3 || m.length < 5) { toast('Please enter your name and message.'); return; }
+    window.open('https://wa.me/' + S.WHATSAPP + '?text=' + encodeURIComponent('Hello! My name is ' + n + '. ' + m), '_blank');
   });
 
   renderCount();
