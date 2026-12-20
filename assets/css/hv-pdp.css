@@ -1,0 +1,23 @@
+.product__title h1{font-size:clamp(3.4rem,8vw,5.2rem);line-height:.95;letter-spacing:-.04em;margin:0}
+.product__info-container>*+*{margin-top:1.2rem}
+.product .price .price-item{font-size:2.8rem;font-weight:500;letter-spacing:-.02em}
+.product .price .price-item--regular s,.product .price--on-sale .price-item--regular{font-size:1.6rem;opacity:.55}
+.product .price .badge{background:var(--hz-accent);color:var(--hz-on-accent);border:0;border-radius:.6rem;font-weight:500}
+.product .icon-with-text--horizontal{display:flex;flex-wrap:wrap;gap:.6rem}
+.product .icon-with-text--horizontal .icon-with-text__item{background:#F3F2EE;border-radius:4rem;padding:.6rem 1.2rem;margin:0}
+.product .icon-with-text--vertical .icon-with-text__item{background:#F3F2EE;border-radius:1.2rem;padding:1rem 1.2rem;margin:0 0 .6rem}
+.product .icon-with-text .icon-with-text__item svg{color:var(--hz-ink)}
+.product-form__submit{min-height:5.8rem;border-radius:1.4rem!important;background:var(--hz-ink)!important;color:#fff!important;font-size:1.6rem!important;font-weight:500;letter-spacing:0;border:0!important}
+.product-form__submit:after,.product-form__submit:before{box-shadow:none!important}
+.product .hv-payment-button__button--unbranded,.product .hv-payment-button__button{min-height:5.8rem;border-radius:1.4rem!important;background:var(--hz-accent)!important;color:var(--hz-on-accent)!important;font-size:1.6rem!important;font-weight:500}
+.product .hv-payment-button__button:after{box-shadow:none!important}
+.product .product__accordion{border-color:rgba(15,15,15,.12)}
+.product .product__accordion summary{padding:1.6rem 0}
+.product .product__accordion .accordion__title{font-size:1.6rem;font-weight:500}
+.product .product__description{font-size:1.5rem;line-height:1.6;color:rgba(15,15,15,.78)}
+.product .product__media-list .product__media-item .media{border-radius:1.8rem;overflow:hidden}
+.hz-strip{padding:4.8rem 0}
+.hz-strip__row{display:grid;grid-auto-flow:column;grid-auto-columns:42%;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.6rem}
+.hz-strip__row .hz-vid{scroll-snap-align:start}
+@media screen and (min-width:750px){.hz-strip__row{grid-auto-columns:minmax(0,1fr);overflow:visible}}
+@media screen and (min-width:990px){.hz-strip{padding:7.2rem 0}}
