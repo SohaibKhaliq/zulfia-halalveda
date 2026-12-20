@@ -426,3 +426,8 @@ body.no-sticky .wa-float{display:none}
   .pdp .pdp-trust{order:5}
   .pdp .desc{order:6}
 }
+
+.review video{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#1c1410;border-radius:10px}
+.review>blockquote:first-child{margin-top:0}
+.hero-rating a{color:var(--maroon);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.rating-summary strong{color:var(--ink)}
