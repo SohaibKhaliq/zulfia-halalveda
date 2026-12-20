@@ -201,8 +201,8 @@
     { name: '1 bottle pack', meta: 'Rs 999 · free delivery', url: 'shop/', img: 'assets/img/product-pack-1.jpg', kw: 'single one pack price' },
     { name: 'Buy 2 Combo', meta: 'Rs 1,699 · free delivery', url: 'shop/', img: 'assets/img/product-pack-2.jpg', kw: 'combo two 2 bottles pack price' },
     { name: 'Triple Pack', meta: 'Rs 2,499 · free delivery', url: 'shop/', img: 'assets/img/product-pack-3.jpg', kw: 'triple three 3 bottles pack price' },
-    { name: 'Ingredients', meta: 'Rosemary, amla, shikakai, almond, hibiscus', url: '#ingredients', img: 'assets/img/product-hibiscus.jpg', kw: 'rosemary amla shikakai almond hibiscus ingredients' },
-    { name: 'How to use', meta: 'Champi ka tareeqa', url: '#how-to-use', img: 'assets/img/product-label.jpg', kw: 'use champi massage apply tareeqa' },
+    { name: 'Ingredients', meta: 'Rosemary, amla, shikakai, almond, hibiscus', url: '#ingredients', img: 'assets/img/scene-ingredients.jpg', kw: 'rosemary amla shikakai almond hibiscus ingredients' },
+    { name: 'How to use', meta: 'Champi ka tareeqa', url: '#how-to-use', img: 'assets/img/scene-ritual.jpg', kw: 'use champi massage apply tareeqa' },
     { name: 'Reviews', meta: '5.0 · 5 reviews', url: '#reviews', img: 'assets/img/product-pdp.jpg', kw: 'reviews rating customers' },
     { name: 'Track my order', meta: 'Order number se status dekhein', url: 'track-my-order/', img: 'assets/img/product-pack-1.jpg', kw: 'track order delivery status' },
     { name: 'Contact', meta: 'WhatsApp 0317 4709469', url: 'contact/', img: 'assets/img/product-pdp.jpg', kw: 'contact whatsapp help' }
