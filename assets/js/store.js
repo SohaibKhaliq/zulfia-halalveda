@@ -39,7 +39,7 @@
     return { subtotal: subtotal, delivery: DELIVERY, total: subtotal + DELIVERY, count: count, savings: savings };
   }
   function orderText(lines, customer, total, orderId) {
-    var parts = ['Assalamualaikum, mujhe Zulfaya Botanics Hair Oil order karna hai.'];
+    var parts = ['Hello! I want to order Zulfaya Botanics Hair Oil 120ml.'];
     if (orderId) parts.push('Order number: ' + orderId);
     lines.forEach(function (l) {
       var p = PRODUCTS[l.id];
@@ -50,7 +50,8 @@
       if (customer.phone) parts.push('Phone: ' + customer.phone);
       if (customer.address) parts.push('Address: ' + customer.address + (customer.city ? ', ' + customer.city : '') + (customer.province ? ', ' + customer.province : ''));
     }
-    parts.push('Total: ' + money(total) + ' (Cash on delivery, delivery free)');
+    if (customer && customer.notes) parts.push('Notes: ' + customer.notes);
+    parts.push('Total: ' + money(total) + ' (Cash on Delivery, free delivery)');
     return parts.join('\n');
   }
   function waLink(lines, customer, total, orderId) {
